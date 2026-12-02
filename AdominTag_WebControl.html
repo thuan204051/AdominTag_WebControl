@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AdominTag — Điều Khiển Đồng Hồ, Lịch & Studio E-Paper 2.13"</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #eef2f6;
+    --header-bg: rgba(255, 255, 255, 0.88);
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --red: #dc2626;
+    --red-soft: rgba(220, 38, 38, 0.08);
+    --blue: #2563eb;
+    --green: #16a34a;
+    --green-soft: rgba(22, 163, 74, 0.12);
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #131c2e;
+    --surface-2: #0f172a;
+    --surface-3: #1e293b;
+    --header-bg: rgba(19, 28, 46, 0.88);
+    --border: #24324b;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --red-soft: rgba(220, 38, 38, 0.18);
+    --green-soft: rgba(34, 197, 94, 0.18);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html {
+    scroll-behavior: smooth;
+    width: 100%; max-width: 100%; overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.42;
+    width: 100%; max-width: 100%; overflow-x: hidden;
+    padding-bottom: 32px;
+    transition: background 0.2s, color 0.2s;
+  }
+  svg.ic { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* Sticky Full-Width Header — luôn kéo dài 100% khớp khít với phần giao diện */
+  .app-header {
+    position: sticky; top: 0; left: 0; right: 0; z-index: 40;
+    width: 100%; min-width: 100%;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    width: 100%; max-width: 1140px; margin: 0 auto;
+    padding: 9px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: #fff; font-weight: 800; font-size: 0.68rem; letter-spacing: -0.03em;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand-meta { min-width: 0; flex: 1; }
+  .brand-title {
+    font-size: 0.94rem; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .conn-pill {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 0.72rem; color: var(--muted); font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+  .dot.on { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+  .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 10px 14px 0; }
+
+  /* Compact Telemetry Strip */
+  .tele-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px; margin-bottom: 10px; width: 100%;
+  }
+  .tele-chip {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 9px;
+    box-shadow: var(--shadow); min-width: 0; max-width: 100%;
+  }
+  .tele-k { font-size: 0.64rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tele-v { font-size: 0.81rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+
+  /* Desktop Top Tabs + Mobile Bottom Tab Bar */
+  .top-tabs {
+    display: flex; gap: 6px; width: 100%;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 4px; border-radius: 11px; margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .tab-btn {
+    flex: 1; min-width: 0; border: none; border-radius: 8px; padding: 8px 10px;
+    background: transparent; color: var(--muted);
+    font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+  .tab-btn.active { background: var(--red); color: #fff; box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25); }
+
+  .bottom-nav { display: none; }
+
+  /* Buttons & Inputs */
+  button {
+    cursor: pointer; border: 1px solid transparent; border-radius: 9px;
+    padding: 8px 12px; font-weight: 600; font-size: 0.83rem;
+    color: #fff; background: var(--blue); max-width: 100%; min-width: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: all 0.14s; touch-action: manipulation;
+  }
+  button:hover:not(:disabled) { filter: brightness(0.95); }
+  button:active:not(:disabled) { transform: scale(0.985); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-red { background: var(--red); }
+  .btn-green { background: var(--green); }
+  .btn-soft { background: var(--surface-3); color: var(--text); border-color: var(--border); }
+  .btn-soft:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); filter: none; }
+  .btn-sm { padding: 6px 9px; font-size: 0.77rem; border-radius: 8px; }
+  .btn-icon { padding: 6px 8px; min-width: 32px; }
+  .btn-tool.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+  .badge {
+    font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    background: var(--red-soft); color: var(--red); border: 1px solid rgba(220, 38, 38, 0.22);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .badge-muted { background: var(--surface-3); color: var(--muted); border-color: var(--border); }
+  .badge-green { background: var(--green-soft); color: var(--green); border-color: rgba(22, 163, 74, 0.25); }
+
+  label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin: 7px 0 3px; }
+  input[type="text"], input[type="number"], input[type="date"], input[type="time"], select {
+    width: 100%; max-width: 100%; min-width: 0;
+    padding: 7px 9px; border-radius: 8px;
+    border: 1px solid var(--border-strong); background: var(--surface-2);
+    color: var(--text); font-size: 0.88rem; outline: none; display: block;
+  }
+  input:focus, select:focus { border-color: var(--blue); }
+  input[type="range"] { width: 100%; max-width: 100%; min-width: 0; accent-color: var(--red); cursor: pointer; height: 22px; }
+
+  /* Cards & Views */
+  .view-pane { display: none; width: 100%; max-width: 100%; }
+  .view-pane.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 15px;
+    box-shadow: var(--shadow); width: 100%; max-width: 100%; min-width: 0;
+  }
+  .card-title {
+    font-size: 0.9rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-bottom: 9px; min-width: 0;
+  }
+  .card-title > span:first-child {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .row { display: flex; gap: 7px; align-items: flex-end; flex-wrap: wrap; margin-top: 8px; min-width: 0; }
+  .row > * { flex: 1 1 95px; min-width: 0; }
+
+  /* TAB 1: Modes + Shared Event Split Layout */
+  .modes-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    gap: 14px; align-items: start; width: 100%;
+  }
+  .state-pill {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-left: 3px solid var(--red); border-radius: 9px;
+    padding: 7px 10px; font-size: 0.77rem; min-width: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-bottom: 8px;
+  }
+  .state-pill.synced { border-left-color: var(--green); }
+
+  .chips-scroll {
+    display: flex; gap: 5px; width: 100%; max-width: 100%; min-width: 0;
+    overflow-x: auto; padding: 5px 0 2px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .chips-scroll::-webkit-scrollbar { display: none; }
+  .chip {
+    font-size: 0.72rem; padding: 4px 8px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--muted); cursor: pointer; white-space: nowrap; font-weight: 500; flex-shrink: 0;
+  }
+  .chip:hover { border-color: var(--red); color: var(--red); }
+
+  /* Bộ chọn 8 chế độ tinh gọn (2 hàng x 4 cột cân đối) + Khung Xem Trước Ngang/Dọc Sắc Nét */
+  .mode-pills-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px; width: 100%; margin-top: 7px;
+  }
+  .mode-pill-btn {
+    padding: 5px 2px; font-size: 0.72rem; font-weight: 700;
+    border-radius: 7px; background: var(--surface-2); color: var(--muted);
+    border: 1px solid var(--border); position: relative;
+  }
+  .mode-pill-btn:hover:not(:disabled) { border-color: var(--red); color: var(--text); filter: none; }
+  .mode-pill-btn.selected {
+    background: var(--red); color: #fff; border-color: var(--red);
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+  }
+  .mode-pill-btn.on-device::after {
+    content: ""; position: absolute; top: 2px; right: 2px;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 0 1.5px var(--surface);
+  }
+  .mode-pill-btn.selected.on-device::after {
+    background: #4ade80; box-shadow: 0 0 0 1.5px var(--red);
+  }
+
+  .single-preview-stage {
+    margin-top: 10px; padding: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; text-align: center; width: 100%;
+  }
+  .epd-tag-frame {
+    display: inline-block; width: 100%; max-width: 430px;
+    background: linear-gradient(145deg, #243044, #141c2b);
+    padding: 9px 11px 11px; border-radius: 13px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255,255,255,0.12);
+    position: relative; cursor: zoom-in;
+  }
+  .epd-tag-top {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.62rem; font-weight: 700; color: #94a3b8;
+    margin-bottom: 5px; padding: 0 2px; letter-spacing: 0.03em;
+  }
+  .epd-tag-screen {
+    background: #fafaf8; border-radius: 4px; overflow: hidden;
+    border: 1px solid #0f172a;
+  }
+  .epd-tag-screen img {
+    display: block; width: 100%; height: auto;
+    aspect-ratio: 250 / 122;
+    image-rendering: pixelated;
+  }
+  .epd-tag-frame.portrait {
+    max-width: 214px;
+  }
+  .epd-tag-frame.portrait .epd-tag-top {
+    font-size: 0.55rem; letter-spacing: 0; white-space: nowrap; gap: 4px;
+  }
+  .epd-tag-frame.portrait .epd-tag-screen img {
+    aspect-ratio: 122 / 250;
+  }
+  .preview-caption {
+    margin-top: 9px; display: flex; flex-direction: column; gap: 3px; align-items: center;
+  }
+  .preview-caption-head {
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+  }
+  .preview-caption-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+  .preview-caption-desc { font-size: 0.75rem; color: var(--muted); }
+
+  .sync-row-2col {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px; margin-top: 10px; width: 100%;
+  }
+
+  /* TAB 2: Image Studio */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 14px; align-items: start; width: 100%;
+  }
+  .studio-grid > * { min-width: 0; max-width: 100%; }
+  .stage-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; text-align: center;
+    min-width: 0; max-width: 100%;
+  }
+  .canvas-bezel {
+    display: inline-block; padding: 6px; background: #1e293b;
+    border-radius: 9px; width: 100%; max-width: 512px;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.35);
+  }
+  #epdCanvas {
+    display: block; width: 100%; max-width: 500px; margin: 0 auto;
+    aspect-ratio: 250 / 122; height: auto;
+    image-rendering: pixelated; background: #ffffff;
+    border-radius: 3px; cursor: grab; touch-action: none;
+  }
+  #epdCanvas.drawing-mode { cursor: crosshair; }
+  .mini-bar {
+    display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 8px;
+  }
+  .sub-tabs {
+    display: flex; gap: 4px; background: var(--surface-2);
+    border: 1px solid var(--border); padding: 3px; border-radius: 9px; margin-bottom: 10px;
+  }
+  .sub-tab {
+    flex: 1; min-width: 0; padding: 6px 8px; font-size: 0.78rem; font-weight: 600;
+    border-radius: 7px; border: none; background: transparent; color: var(--muted);
+  }
+  .sub-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .slider-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; margin-top: 8px; }
+  .sl-item { min-width: 0; }
+  .sl-item label { display: flex; justify-content: space-between; margin: 0 0 2px; font-size: 0.73rem; }
+
+  .progress-wrap { margin-top: 9px; display: none; }
+  .progress-wrap.show { display: block; }
+  .progress-track { height: 7px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--red)); transition: width 0.1s; }
+  .progress-text { font-size: 0.73rem; color: var(--muted); margin-top: 3px; text-align: right; }
+
+  /* TAB 3: System & Collapsible Drawers */
+  .sys-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+  details.drawer {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 11px 14px; margin-top: 10px;
+    box-shadow: var(--shadow); width: 100%; max-width: 100%; min-width: 0;
+  }
+  details.drawer summary {
+    cursor: pointer; font-weight: 700; font-size: 0.85rem;
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
+  }
+  details.drawer summary > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.drawer summary::-webkit-details-marker { display: none; }
+  .pin-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px; margin-top: 10px; width: 100%;
+  }
+  .pin-cell {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px 4px; text-align: center; min-width: 0;
+  }
+  .pin-cell span { display: block; font-size: 0.63rem; color: var(--muted); font-weight: 700; }
+  .pin-cell input {
+    width: 100%; min-width: 0; text-align: center; padding: 3px 2px;
+    margin-top: 2px; font-size: 0.8rem; font-family: monospace;
+  }
+
+  #logBox {
+    background: #0b1120; color: #cbd5e1; border-radius: 9px;
+    padding: 9px 11px; height: 135px; overflow-y: auto; margin-top: 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* Subtle Status Bar */
+  .status-bar {
+    margin-top: 10px; padding: 7px 11px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 0.75rem; color: var(--muted); width: 100%; min-width: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .status-bar > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status-bar strong { color: var(--text); font-weight: 600; }
+
+  /* Preview Lightbox Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 15px; padding: 14px; max-width: 540px; width: 100%;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35); text-align: center;
+  }
+  .modal-card img {
+    width: 100%; height: auto; image-rendering: pixelated;
+    border-radius: 6px; border: 5px solid #1e293b; margin: 10px 0;
+  }
+  .modal-card.portrait { max-width: 340px; }
+  .modal-card.portrait img {
+    max-width: 244px; display: block; margin: 10px auto;
+  }
+
+  /* ============ MOBILE OPTIMIZATIONS (< 820px): THU GỌN (ZOOM-OUT SẴN) & KHỚP 100% CHIỀU NGANG ============ */
+  @media (max-width: 820px) {
+    body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+    .header-inner { padding: 7px 9px; gap: 6px; }
+    .container { padding: 7px 9px 0; }
+    .brand-mark { width: 30px; height: 30px; font-size: 0.7rem; border-radius: 8px; }
+    .brand-title { font-size: 0.86rem; gap: 4px; }
+    .conn-pill { font-size: 0.68rem; }
+
+    /* Dải thông số thu gọn trên 1 hàng duy nhất */
+    .tele-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 7px; }
+    .tele-chip { padding: 5px 6px; border-radius: 8px; }
+    .tele-k { font-size: 0.54rem; letter-spacing: 0; }
+    .tele-v { font-size: 0.69rem; }
+
+    .top-tabs { display: none; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; width: 100%;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--header-bg);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+    }
+    .bnav-btn {
+      background: transparent; color: var(--muted); border: none;
+      padding: 5px 4px; border-radius: 9px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 0.68rem; font-weight: 600;
+    }
+    .bnav-btn svg { width: 17px; height: 17px; }
+    .bnav-btn.active { color: var(--red); background: var(--red-soft); }
+
+    .card { padding: 10px 10px; border-radius: 12px; }
+    .card-title { font-size: 0.82rem; margin-bottom: 7px; }
+
+    .modes-workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .single-preview-stage { padding: 9px; margin-top: 8px; }
+    .epd-tag-frame { padding: 7px 8px 9px; border-radius: 11px; }
+    .mode-pill-btn { padding: 5px 1px; font-size: 0.68rem; }
+
+    .studio-grid, .sys-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .pin-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+
+    /* Giữ 16px cho ô gõ chữ/ngày/chọn để iOS không tự phóng to lệch trang */
+    input[type="text"], input[type="date"], input[type="time"], #modeSelect {
+      font-size: 16px; padding: 6px 8px;
+    }
+  }
+  @media (max-width: 440px) {
+    .brand-title span.hide-xs { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">2.13"</div>
+      <div class="brand-meta">
+        <div class="brand-title">
+          AdominTag <span class="hide-xs" style="font-weight:500;color:var(--muted);font-size:0.82rem">E-Ink</span>
+          <span class="badge">v14</span>
+        </div>
+        <div class="conn-pill">
+          <span class="dot" id="connDot"></span>
+          <span id="teleDevice">Chưa kết nối BLE</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnConnect" class="btn-sm" onclick="toggleConnect()">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
+        <span id="btnConnectTxt">Kết nối</span>
+      </button>
+      <button id="btnRefreshAll" class="btn-soft btn-icon btn-sm" onclick="readAllDeviceStatus()" disabled title="Đọc lại toàn bộ trạng thái từ mạch">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
+      <button class="btn-soft btn-icon btn-sm" onclick="toggleTheme()" title="Chế độ Sáng / Tối">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <section class="tele-strip">
+    <div class="tele-chip">
+      <div class="tele-k">Chế độ</div>
+      <div class="tele-v" id="teleMode">—</div>
+    </div>
+    <div class="tele-chip">
+      <div class="tele-k">Giờ mạch</div>
+      <div class="tele-v" id="teleRtc">—</div>
+    </div>
+    <div class="tele-chip">
+      <div class="tele-k">Pin • Nhiệt</div>
+      <div class="tele-v" id="teleBatTemp">—</div>
+    </div>
+    <div class="tele-chip">
+      <div class="tele-k">Firmware</div>
+      <div class="tele-v" id="teleFw">0x51 (v14)</div>
+    </div>
+  </section>
+
+  <nav class="top-tabs">
+    <button class="tab-btn active" data-tab="modes" onclick="switchTab('modes')">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Giao diện & Sự kiện
+    </button>
+    <button class="tab-btn" data-tab="studio" onclick="switchTab('studio')">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Truyền ảnh BWR
+    </button>
+    <button class="tab-btn" data-tab="system" onclick="switchTab('system')">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Hệ thống & Ngủ đêm
+    </button>
+  </nav>
+
+  <!-- ==================== TAB 1: CHỌN GIAO DIỆN ĐỒNG HỒ / LỊCH (XEM TRƯỚC TỪNG MODE) & SỰ KIỆN CHUNG ==================== -->
+  <section class="view-pane active" id="pane-modes">
+    <div class="modes-workspace">
+      <div class="card modes-gallery-col">
+        <div class="card-title">
+          <span>Giao Diện Hiển Thị</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+            <span class="badge badge-muted" id="rtcSyncBadge">Chưa kết nối</span>
+            <button class="btn-soft btn-sm" onclick="readModeStatus()">Đọc</button>
+          </div>
+        </div>
+
+        <div class="state-pill" id="modeStateBanner">
+          <span id="modeStateText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">Mạch nRF52: Chưa đọc chế độ</span>
+          <span class="badge badge-muted" id="modeMatchBadge">Chưa kết nối</span>
+        </div>
+
+        <label for="modeSelect" style="margin-top:4px">Chọn giao diện muốn dùng (11 chế độ)</label>
+        <select id="modeSelect" onchange="selectPreviewMode(Number(this.value))">
+          <optgroup label="Đồng Hồ Ngang (250×122 — cập nhật mỗi phút)">
+            <option value="1">Mode 1 — Đồng Hồ Số Cỡ Đại (Nét đặc dễ nhìn xa)</option>
+            <option value="2">Mode 2 — Đồng Hồ 3D Đổ Bóng Nổi + Âm Lịch</option>
+            <option value="3">Mode 3 — Đồng Hồ Lật (Flip Clock) + Lịch Tháng</option>
+            <option value="4">Mode 4 — Đồng Hồ Nhắc Ngày Lễ Việt Nam</option>
+          </optgroup>
+          <optgroup label="Lịch &amp; Đếm Ngược Ngang (250×122 — tiết kiệm pin)">
+            <option value="5">Mode 5 — Lịch Tháng Dương + Âm Lịch</option>
+            <option value="6">Mode 6 — Lịch Bloc Việt Nam + Đếm Ngược</option>
+            <option value="7" selected>Mode 7 — Đếm Ngược Ngày Đỏ Cỡ Đại (Mặc định)</option>
+          </optgroup>
+          <optgroup label="Đồng Hồ &amp; Lịch Treo Dọc (122×250)">
+            <option value="8">Mode 8 — Đồng Hồ + Lịch Xé Bloc Dọc (122×250)</option>
+          </optgroup>
+          <optgroup label="Tính năng v11 — Ảnh &amp; Việc cần làm">
+            <option value="9">Mode 9 — Đồng Hồ &amp; Ảnh 3 Màu BWR</option>
+            <option value="10">Mode 10 — Việc Cần Làm + Đồng Hồ</option>
+            <option value="11">Mode 11 — Việc Cần Làm Toàn Màn Hình</option>
+          </optgroup>
+        </select>
+
+        <div class="mode-pills-bar" id="modePillsBar"></div>
+
+        <div class="single-preview-stage">
+          <div class="epd-tag-frame" id="singlePreviewFrame" onclick="openPreviewModal(event, selectedPreviewMode)" title="Chạm để phóng to xem chi tiết từng điểm ảnh">
+            <div class="epd-tag-top">
+              <span id="singlePreviewDimLabel">ADOMINTAG • 250×122</span>
+              <span id="singlePreviewTagLabel">MODE 7 • XEM TRƯỚC</span>
+            </div>
+            <div class="epd-tag-screen">
+              <img id="singlePreviewImg" src="" alt="AdominTag Mode Preview">
+            </div>
+          </div>
+          <div class="preview-caption">
+            <div class="preview-caption-head">
+              <span class="preview-caption-title" id="singlePreviewTitle">Mode 7 — Đếm Ngược Ngày Đỏ Cỡ Đại</span>
+              <span class="badge" id="singlePreviewCat">Sự kiện chung</span>
+            </div>
+            <div class="preview-caption-desc" id="singlePreviewDesc">Số ngày đếm ngược đỏ cỡ lớn + Âm lịch &amp; Tiết khí</div>
+          </div>
+        </div>
+
+        <div class="sync-row-2col">
+          <div>
+            <label style="margin-top:0">Múi giờ</label>
+            <select id="tzOffset" title="Múi giờ">
+              <option value="7" selected>UTC+7 (Việt Nam)</option>
+              <option value="8">UTC+8</option>
+              <option value="9">UTC+9</option>
+              <option value="0">UTC+0</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:0">Ngày đầu tuần</label>
+            <select id="weekStart" onchange="sendWeekStart()" title="Ngày đầu tuần">
+              <option value="1" selected>Thứ Hai</option>
+              <option value="0">Chủ Nhật</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-red" id="btnApplyMode" style="width:100%;margin-top:10px;padding:10px 14px" onclick="applySelectedMode()">
+          Áp dụng Giao diện Mode 7 &amp; Đồng bộ Giờ
+        </button>
+        <button class="btn-soft btn-sm" style="width:100%;margin-top:6px" onclick="syncCurrentModeOnly()">
+          Chỉ đồng bộ lại Giờ (giữ nguyên Mode trên mạch)
+        </button>
+      </div>
+
+      <div class="card modes-sidebar">
+        <div class="card-title">
+          <span>Sự kiện chung (Mode 6 • Mode 7)</span>
+          <button class="btn-soft btn-sm" onclick="readCountdown()">Đọc</button>
+        </div>
+
+        <div class="state-pill" id="cdStateBanner">
+          <span id="cdStateText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">Chưa đọc từ mạch</span>
+          <span class="badge badge-muted" id="cdDaysBadge">—</span>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px">
+          <label style="margin:0">Tiêu đề (<span id="cdByteCount">14/39</span>B)</label>
+          <button class="btn-soft btn-sm" style="padding:2px 7px;font-size:0.68rem" onclick="uppercaseCdTitle()">IN HOA</button>
+        </div>
+        <input type="text" id="cdTitle" value="TẾT ĐINH MÙI" maxlength="39" placeholder="VD: SINH NHẬT, KỶ NIỆM..." oninput="updateCdByteCount()" style="margin-top:4px">
+
+        <div class="chips-scroll">
+          <span class="chip" onclick="setPreset('TẾT ĐINH MÙI','2027-02-06')">Tết Đinh Mùi</span>
+          <span class="chip" onclick="setPreset('TẾT DƯƠNG LỊCH','2027-01-01')">Tết Dương</span>
+          <span class="chip" onclick="setPreset('SINH NHẬT','2027-05-15')">Sinh Nhật</span>
+          <span class="chip" onclick="setPreset('KỶ NIỆM NGÀY CƯỚI','2027-03-20')">Kỷ Niệm</span>
+          <span class="chip" onclick="setPreset('NGÀY THI QUAN TRỌNG','2027-06-25')">Ngày Thi</span>
+          <span class="chip" onclick="setPreset('QUỐC KHÁNH 2/9','2027-09-02')">02/09</span>
+        </div>
+
+        <label>Ngày mục tiêu (Dương lịch)</label>
+        <input type="date" id="cdDate" value="2027-02-06">
+
+        <button class="btn-red" style="width:100%;margin-top:8px" onclick="saveSharedEventOnly()">
+          Lưu Tiêu Đề Chung (Mode 6 • Mode 7)
+        </button>
+
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px">
+          <button class="btn-soft btn-sm" onclick="applyCountdownToMode(7)" title="Lưu & Mở Mode 7 (Đếm ngược)">Mở M7</button>
+          <button class="btn-soft btn-sm" onclick="applyCountdownToMode(6)" title="Lưu & Mở Mode 6 (Lịch Bloc)">Mở M6</button>
+          <button class="btn-soft btn-sm" onclick="exitCountdown()" title="Tắt đếm ngược về Mode 1 (Đồng hồ)">Thoát</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="todoCard" style="margin-top:12px">
+      <div class="card-title"><span>✅ Việc cần làm &amp; lịch hẹn</span><div class="row" style="margin:0;flex:0 0 auto"><button class="btn-soft btn-sm" onclick="readTodo()">Đọc</button><button class="btn-soft btn-sm" onclick="addTodoRow()">+ Thêm việc</button></div></div>
+      <p style="font-size:.76rem;color:var(--muted);margin-bottom:8px">Lưu tối đa 8 việc lên thẻ. Chọn quan trọng/đã xong, hoặc đặt giờ bắt đầu và hạn chót; danh sách tự cập nhật theo giờ của mạch.</p>
+      <div class="row"><div><label>Tiêu đề</label><input id="todoTitle" maxlength="31" value="Việc làm"></div>
+      <div><label>Hiển thị</label><select id="todoLayout"><option value="0">Mode 10 • Bên cạnh đồng hồ</option><option value="1">Mode 11 • Toàn màn hình</option></select></div>
+      <div><label>Số việc tối đa</label><select id="todoMax"><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select></div></div>
+      <div class="row"><div><label>Hiện trước (phút)</label><input id="todoLead" type="number" min="0" max="255" value="15"></div><div><label>Giữ sau hạn (phút)</label><input id="todoKeep" type="number" min="0" max="255" value="10"></div></div>
+      <div id="todoRows"></div>
+      <div class="row"><button class="btn-red" style="flex:1" onclick="saveTodos(true)">Lưu &amp; mở danh sách</button><button class="btn-soft" style="flex:1" onclick="saveTodos(false)">Chỉ lưu</button></div>
+      <div id="todoStatus" role="status" style="font-size:.76rem;color:var(--muted);margin-top:7px">Kết nối thiết bị để đọc hoặc lưu danh sách.</div>
+    </div>
+
+    <div class="card" id="clockPicCard" style="margin-top:12px">
+      <div class="card-title"><span>🖼️ Đồng hồ &amp; ảnh</span><span class="badge badge-muted">148 × 128 px</span></div>
+      <p style="font-size:.76rem;color:var(--muted);margin-bottom:8px">Chọn ảnh riêng cho khung trái 148×128. Ảnh được giữ trong SRAM khi thẻ còn nguồn; các lần đồng hồ làm mới sẽ khôi phục ảnh từ bộ đệm.</p>
+      <label for="clockPicFile">Chọn ảnh</label><input id="clockPicFile" type="file" accept="image/*" onchange="loadClockPicFile(event)">
+      <div class="stage-box" style="margin-top:8px"><canvas id="clockPicCanvas" width="148" height="128" style="width:100%;max-width:370px;aspect-ratio:148/128;image-rendering:pixelated;background:#fff;border:1px solid var(--border-strong)"></canvas></div>
+      <div class="row"><button class="btn-soft" onclick="switchTab('studio')">Mở Studio ảnh BWR</button><button class="btn-red" onclick="uploadClockPic()">Tải ảnh &amp; mở Mode 9</button><button class="btn-soft" onclick="clearClockPic()">Xoá ảnh đã lưu</button></div>
+      <div id="clockPicStatus" role="status" style="font-size:.76rem;color:var(--muted);margin-top:7px">Chọn một ảnh để bắt đầu.</div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: STUDIO CHỈNH SỬA & TRUYỀN ẢNH BWR ==================== -->
+  <section class="view-pane" id="pane-studio">
+    <div class="card">
+      <div class="studio-grid">
+        <div>
+          <div class="stage-box">
+            <div class="canvas-bezel">
+              <canvas id="epdCanvas" width="250" height="122"></canvas>
+            </div>
+            <div style="font-size:0.73rem;color:var(--muted);margin-top:5px" id="studioHint">
+              Kéo trên ảnh để di chuyển • Lăn chuột để thu phóng
+            </div>
+
+            <input type="file" id="imgInput" accept="image/*" onchange="handleImageFile(event)" style="display:none">
+            <div class="mini-bar">
+              <button class="btn-sm" onclick="document.getElementById('imgInput').click()">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Chọn ảnh
+              </button>
+              <button class="btn-soft btn-sm" onclick="setFitMode('fill')">Crop đầy</button>
+              <button class="btn-soft btn-sm" onclick="setFitMode('contain')">Vừa khung</button>
+              <button class="btn-soft btn-sm" onclick="rotateStep(-90)">↺</button>
+              <button class="btn-soft btn-sm" onclick="rotateStep(90)">↻</button>
+              <button class="btn-soft btn-sm" onclick="zoomBy(1.15)">+</button>
+              <button class="btn-soft btn-sm" onclick="zoomBy(1/1.15)">−</button>
+              <button class="btn-soft btn-sm" onclick="resetTransform()"><span id="zoomLabel">100%</span></button>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <button class="btn-red" style="flex:2;padding:10px 14px" id="btnUploadImg" onclick="uploadImageBWR()">
+              📡 Truyền Ảnh Lên Mạch
+            </button>
+            <button class="btn-soft" style="flex:0.8;padding:10px" onclick="clearScreen()">🧹 Xoá trắng</button>
+          </div>
+
+          <div class="progress-wrap" id="imgProgressWrap">
+            <div class="progress-track"><div class="progress-fill" id="imgProgressFill"></div></div>
+            <div class="progress-text" id="imgProgressText">0%</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sub-tabs">
+            <button class="sub-tab active" id="stab-color" onclick="switchStudioSub('color')">🎛️ Màu & Phối điểm</button>
+            <button class="sub-tab" id="stab-draw" onclick="switchStudioSub('draw')">✏️ Vẽ, Chữ & Bảng</button>
+          </div>
+
+          <div id="spane-color">
+            <label style="margin-top:0">Thuật toán xử lý hạt E-Ink</label>
+            <select id="ditherMode" onchange="scheduleRender()">
+              <optgroup label="3 Màu Đen / Trắng / Đỏ (BWR)">
+                <option value="bwr_floyd" selected>BWR Floyd-Steinberg (Mịn ảnh chụp)</option>
+                <option value="bwr_atkinson">BWR Atkinson (Trắng sạch, nét cao)</option>
+                <option value="bwr_stucki">BWR Stucki (Chi tiết sắc nét)</option>
+                <option value="bwr_jarvis">BWR Jarvis-Judice-Ninke (Chuyển êm)</option>
+                <option value="bwr_bayer">BWR Bayer 4×4 (Hạt cổ điển)</option>
+                <option value="bwr_none">BWR Ngưỡng trực tiếp (Logo / Chữ / QR)</option>
+              </optgroup>
+              <optgroup label="2 Màu Đen / Trắng (BW)">
+                <option value="bw_floyd">BW Floyd-Steinberg</option>
+                <option value="bw_atkinson">BW Atkinson</option>
+                <option value="bw_stucki">BW Stucki</option>
+                <option value="bw_jarvis">BW Jarvis</option>
+                <option value="bw_bayer">BW Bayer 4×4</option>
+                <option value="bw_none">BW Ngưỡng trực tiếp</option>
+              </optgroup>
+            </select>
+
+            <div class="slider-2col">
+              <div class="sl-item">
+                <label><span>Độ sáng</span><strong id="valBright">0</strong></label>
+                <input type="range" id="slBright" min="-100" max="100" value="0" oninput="scheduleRender()">
+              </div>
+              <div class="sl-item">
+                <label><span>Tương phản</span><strong id="valContrast">0</strong></label>
+                <input type="range" id="slContrast" min="-100" max="100" value="0" oninput="scheduleRender()">
+              </div>
+              <div class="sl-item">
+                <label><span>Ngưỡng Đỏ</span><strong id="valRedThr">120</strong></label>
+                <input type="range" id="slRedThr" min="60" max="240" value="120" oninput="scheduleRender()">
+              </div>
+              <div class="sl-item">
+                <label><span>Ngưỡng Đen/Trắng</span><strong id="valBwThr">128</strong></label>
+                <input type="range" id="slBwThr" min="30" max="230" value="128" oninput="scheduleRender()">
+              </div>
+            </div>
+
+            <details class="drawer" style="padding:9px 12px;margin-top:10px;box-shadow:none;background:var(--surface-2)">
+              <summary style="font-size:0.8rem">⚙️ Tuỳ chọn nâng cao & Xuất ảnh <span>▾</span></summary>
+              <div class="slider-2col" style="margin-top:8px">
+                <div class="sl-item">
+                  <label><span>Khuếch tán hạt</span><strong id="valDiff">100%</strong></label>
+                  <input type="range" id="slDiff" min="0" max="120" value="100" oninput="scheduleRender()">
+                </div>
+                <div class="sl-item">
+                  <label><span>Xoay lẻ</span><strong id="valFineRot">0°</strong></label>
+                  <input type="range" id="slFineRot" min="-45" max="45" value="0" oninput="scheduleRender()">
+                </div>
+              </div>
+              <div class="row" style="align-items:center">
+                <label style="margin:0;display:flex;align-items:center;gap:6px;color:var(--text);cursor:pointer">
+                  <input type="checkbox" id="chkInvert" onchange="scheduleRender()"> Đảo Đen ⇄ Trắng
+                </label>
+                <select id="canvasPreset" onchange="changeCanvasPreset()" style="font-size:0.8rem;padding:5px 8px">
+                  <option value="250x122" selected>Khung chuẩn 250×122</option>
+                  <option value="250x128">Toàn RAM 250×128</option>
+                </select>
+              </div>
+              <div class="mini-bar" style="justify-content:flex-start;margin-top:8px">
+                <button class="btn-soft btn-sm" onclick="toggleFlipH()">⇄ Lật ngang</button>
+                <button class="btn-soft btn-sm" onclick="setFitMode('stretch')">Kéo giãn</button>
+                <button class="btn-soft btn-sm" onclick="resetSliders()">Mặc định màu</button>
+                <button class="btn-soft btn-sm" onclick="fillWhiteCanvas()">📄 Trang trắng</button>
+                <button class="btn-soft btn-sm" onclick="downloadPreviewPng()">💾 Tải PNG</button>
+              </div>
+            </details>
+          </div>
+
+          <div id="spane-draw" style="display:none">
+            <div class="mini-bar" style="justify-content:flex-start;margin-top:0">
+              <button class="btn-soft btn-sm btn-tool" id="tool-pan" onclick="selectTool(null)">✋ Kéo</button>
+              <button class="btn-soft btn-sm btn-tool" id="tool-brush" onclick="selectTool('brush')">✏️ Bút</button>
+              <button class="btn-soft btn-sm btn-tool" id="tool-eraser" onclick="selectTool('eraser')">🧽 Tẩy</button>
+              <button class="btn-soft btn-sm btn-tool" id="tool-text" onclick="selectTool('text')">🔤 Chữ</button>
+              <button class="btn-soft btn-sm btn-tool" id="tool-todo" onclick="selectTool('todo')">☑️ Việc</button>
+              <button class="btn-soft btn-sm btn-tool" id="tool-table" onclick="selectTool('table')">📅 Bảng</button>
+              <button class="btn-soft btn-sm" id="btnUndo" onclick="overlayUndo()" disabled>↶</button>
+              <button class="btn-soft btn-sm" id="btnRedo" onclick="overlayRedo()" disabled>↷</button>
+              <button class="btn-soft btn-sm" onclick="clearOverlay(true)" title="Xoá toàn bộ nét vẽ">× Xoá vẽ</button>
+            </div>
+
+            <div id="opt-brush" style="display:none;margin-top:8px">
+              <div class="row">
+                <div>
+                  <label>Màu mực</label>
+                  <select id="brushColor">
+                    <option value="#000000">⬛ Đen</option>
+                    <option value="#dc2626">🟥 Đỏ</option>
+                    <option value="#ffffff">⬜ Trắng</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Cỡ nét: <span id="brushSizeVal">2</span>px</label>
+                  <input type="range" id="brushSize" min="1" max="14" value="2" oninput="document.getElementById('brushSizeVal').textContent=this.value">
+                </div>
+              </div>
+            </div>
+
+            <div id="opt-text" style="display:none;margin-top:8px">
+              <label>Nội dung chữ (nhập xong chạm lên ảnh để đặt)</label>
+              <input type="text" id="ovText" value="Xin chào E-Paper!">
+              <div class="row">
+                <div>
+                  <label>Màu</label>
+                  <select id="ovTextColor">
+                    <option value="#000000">⬛ Đen</option>
+                    <option value="#dc2626">🟥 Đỏ</option>
+                    <option value="#ffffff">⬜ Trắng</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Cỡ (px)</label>
+                  <input type="number" id="ovTextSize" value="16" min="8" max="64">
+                </div>
+                <div>
+                  <label>Kiểu</label>
+                  <select id="ovTextStyle">
+                    <option value="bold">Đậm</option>
+                    <option value="normal">Thường</option>
+                    <option value="italic bold">Nghiêng</option>
+                  </select>
+                </div>
+              </div>
+              <label>Phông chữ</label>
+              <select id="ovTextFont">
+                <option value="sans-serif">Sans-serif (Hiện đại)</option>
+                <option value="serif">Serif (Có chân)</option>
+                <option value="monospace">Monospace</option>
+                <option value="Impact, sans-serif">Impact (Đậm dày)</option>
+              </select>
+            </div>
+
+            <div id="opt-todo" style="display:none;margin-top:8px">
+              <label>Mục công việc (chạm lên ảnh để đóng dấu ☐/☑)</label>
+              <input type="text" id="ovTodoText" value="Họp nhóm 09:00">
+              <div class="row">
+                <div>
+                  <label>Trạng thái</label>
+                  <select id="ovTodoChecked">
+                    <option value="0">☐ Chưa xong</option>
+                    <option value="1">☑ Đã xong</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Màu</label>
+                  <select id="ovTodoColor">
+                    <option value="#000000">⬛ Đen</option>
+                    <option value="#dc2626">🟥 Đỏ</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div id="opt-table" style="display:none;margin-top:8px">
+              <div class="row" style="margin-top:0">
+                <div style="flex:1.5">
+                  <label>Tiêu đề bảng</label>
+                  <input type="text" id="tblTitle" value="THỜI KHOÁ BIỂU">
+                </div>
+                <div>
+                  <label>Kích thước</label>
+                  <select id="tblDim">
+                    <option value="3x3">3×3</option>
+                    <option value="4x4" selected>4×4</option>
+                    <option value="4x5">4×5</option>
+                    <option value="5x2">5×2</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Màu đầu bảng</label>
+                  <select id="tblColor">
+                    <option value="#dc2626">🟥 Đỏ</option>
+                    <option value="#000000">⬛ Đen</option>
+                  </select>
+                </div>
+              </div>
+              <label>Các ô (cách nhau bằng dấu phẩy `,`)</label>
+              <input type="text" id="tblCells" value="Thứ 2,Thứ 3,Thứ 4,Thứ 5,Toán,Văn,Anh,Lý,Hoá,Sinh,Sử,Địa,Thể dục,Tin,Nhạc,Mỹ thuật">
+              <button class="btn-soft btn-sm" style="width:100%;margin-top:8px" onclick="stampScheduleTable()">📋 Vẽ Bảng Lên Khung Ảnh</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: NGỦ ĐÊM, HỆ THỐNG & GPIO GỌN GÀNG ==================== -->
+  <section class="view-pane" id="pane-system">
+    <div class="sys-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>🌙 Ngủ Đêm Tiết Kiệm Pin</span>
+          <button class="btn-soft btn-sm" onclick="readNightSleep()">Đọc</button>
+        </div>
+        <div class="state-pill" id="sysStateBanner">
+          <span>Trạng thái: <strong id="sleepStateText">Chưa đọc</strong></span>
+          <span class="badge badge-muted">0xFB</span>
+        </div>
+        <label>Chế độ nghỉ làm mới phút ban đêm</label>
+        <select id="nightEnable">
+          <option value="0">Tắt (Cập nhật 24/24)</option>
+          <option value="1">Bật tiết kiệm pin</option>
+        </select>
+        <div class="row">
+          <div>
+            <label>Bắt đầu ngủ</label>
+            <input type="time" id="nightStart" value="23:00">
+          </div>
+          <div>
+            <label>Thức dậy</label>
+            <input type="time" id="nightEnd" value="06:00">
+          </div>
+        </div>
+        <button style="width:100%;margin-top:10px" onclick="saveNightSleep()">💾 Lưu Lịch Ngủ Đêm</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ Quản Trị Hệ Thống & OTA</span>
+          <span class="badge badge-muted">nRF52811</span>
+        </div>
+        <label style="margin-top:0">Bộ lọc quét thiết bị Bluetooth</label>
+        <select id="scanFilter">
+          <option value="nrf" selected>Chỉ hiện thẻ AdominTag_* / NRF_EPD_* (Khuyên dùng)</option>
+          <option value="all">Hiện tất cả thiết bị Bluetooth gần đây</option>
+        </select>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn-red" onclick="enterDfuMode()">⚡ Vào chế độ OTA DFU</button>
+        </div>
+        <div class="row">
+          <button class="btn-soft btn-sm" onclick="sysReset()">🔄 Khởi động lại</button>
+          <button class="btn-soft btn-sm" onclick="eraseConfig()">🗑️ Khôi phục gốc</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="rgbLedCard" style="margin-top:12px">
+      <div class="card-title"><span>🔴🟢🔵 Sửa đèn LED 3 màu (RGB)</span><button class="btn-soft btn-sm" onclick="readLedConfig()">Đọc</button></div>
+      <p style="font-size:.76rem;color:var(--muted);margin-bottom:8px">Bản gốc v19.9 ánh xạ LED báo đỏ/xanh lá/xanh dương lần lượt lên GPIO 16/17/18 (Active-Low: mức LOW là bật). Có thể đổi từng chân; firmware kiểm tra xung đột với chân E-Paper.</p>
+      <div class="row"><div><label>Đèn Đỏ GPIO</label><select id="ledPinR"></select></div><div><label>Đèn Xanh lá GPIO</label><select id="ledPinG"></select></div><div><label>Đèn Xanh dương GPIO</label><select id="ledPinB"></select></div></div>
+      <div class="row"><div><label>Màu báo BLE / khởi động</label><select id="ledStatusColor"><option value="0">Tắt</option><option value="1">Đỏ</option><option value="2">Xanh lá</option><option value="4" selected>Xanh dương</option><option value="3">Đỏ + Xanh lá</option><option value="5">Tím</option><option value="6">Xanh ngọc</option><option value="7">Trắng (RGB)</option></select></div><div><label>Màu nháy đầu giờ</label><select id="ledHourColor"><option value="1">Đỏ</option><option value="2">Xanh lá</option><option value="4" selected>Xanh dương</option><option value="3">Đỏ + Xanh lá</option><option value="5">Tím</option><option value="6">Xanh ngọc</option><option value="7">Trắng (RGB)</option></select></div></div>
+      <div class="row"><label style="display:flex;align-items:center;gap:6px;color:var(--text);flex:1"><input id="ledActiveHigh" type="checkbox"> Đảo cực tính (Active-High)</label><label style="display:flex;align-items:center;gap:6px;color:var(--text);flex:1"><input id="ledBleHold" type="checkbox" checked> Giữ sáng báo BLE khi pin khoẻ</label><label style="display:flex;align-items:center;gap:6px;color:var(--text);flex:1"><input id="ledAutoAlert" type="checkbox" checked> Báo thành công / hết đếm ngược</label></div>
+      <div class="row"><label style="display:flex;align-items:center;gap:6px;color:var(--text);flex:1"><input id="ledHourEnable" type="checkbox"> Nháy 2 lần đầu giờ</label><button class="btn-soft" onclick="testLedMask()">Thử màu đã chọn</button><button class="btn-red" onclick="saveLedConfig()">Lưu chân &amp; thiết lập LED</button></div>
+      <div id="ledStatus" role="status" style="font-size:.76rem;color:var(--muted);margin-top:7px">Chân mặc định theo bản gốc: R=P0.16, G=P0.17, B=P0.18.</div>
+    </div>
+
+    <details class="drawer">
+      <summary>
+        <span>🔌 Chân GPIO Phần Cứng (<span id="gpioStateText" style="font-weight:500;color:var(--muted)">Chuẩn CE 213</span>)</span>
+        <span class="badge badge-muted">Mở rộng ▾</span>
+      </summary>
+      <div class="pin-grid">
+        <div class="pin-cell"><span>MOSI</span><input type="number" inputmode="numeric" id="p_mosi" value="20"></div>
+        <div class="pin-cell"><span>SCLK</span><input type="number" inputmode="numeric" id="p_sclk" value="19"></div>
+        <div class="pin-cell"><span>CS</span><input type="number" inputmode="numeric" id="p_cs" value="6"></div>
+        <div class="pin-cell"><span>DC</span><input type="number" inputmode="numeric" id="p_dc" value="5"></div>
+        <div class="pin-cell"><span>RST</span><input type="number" inputmode="numeric" id="p_rst" value="4"></div>
+        <div class="pin-cell"><span>BUSY</span><input type="number" inputmode="numeric" id="p_busy" value="3"></div>
+        <div class="pin-cell"><span>BS</span><input type="number" inputmode="numeric" id="p_bs" value="2"></div>
+        <div class="pin-cell"><span>EN</span><input type="number" inputmode="numeric" id="p_en" value="7"></div>
+        <div class="pin-cell"><span>LED</span><input type="number" inputmode="numeric" id="p_led" value="18"></div>
+        <div class="pin-cell"><span>MODEL</span><input type="number" inputmode="numeric" id="p_model" value="2"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn-sm" onclick="savePins()">Ghi Chân GPIO</button>
+        <button class="btn-soft btn-sm" onclick="resetCe213Pins()">Mặc định CE 213</button>
+        <button class="btn-soft btn-sm" onclick="readSleepAndConfig()">Đọc từ mạch</button>
+      </div>
+    </details>
+
+    <details class="drawer">
+      <summary>
+        <span>Nhật ký giao tiếp Bluetooth</span>
+        <span class="badge badge-muted">Xem log ▾</span>
+      </summary>
+      <div id="logBox">[Hệ thống] Sẵn sàng trên Chrome / Edge (PC, Android) hoặc ứng dụng Bluefy (iOS).</div>
+      <div style="text-align:right;margin-top:6px">
+        <button class="btn-soft btn-sm" onclick="document.getElementById('logBox').textContent='[Hệ thống] Đã xoá nhật ký.'">Xoá nhật ký</button>
+      </div>
+    </details>
+  </section>
+
+  <div class="status-bar">
+    <span>Trạng thái: <strong id="lastStatusMsg">Sẵn sàng kết nối Bluetooth.</strong></span>
+    <span style="font-size:0.7rem;flex-shrink:0">250×122 BWR</span>
+  </div>
+</div>
+
+<!-- Thanh Điều Hướng Đáy chuẩn App Di Động (< 820px) -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-tab="modes" onclick="switchTab('modes')">
+    <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Giao diện</span>
+  </button>
+  <button class="bnav-btn" data-tab="studio" onclick="switchTab('studio')">
+    <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    <span>Truyền ảnh</span>
+  </button>
+  <button class="bnav-btn" data-tab="system" onclick="switchTab('system')">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Hệ thống</span>
+  </button>
+</nav>
+
+<!-- Hộp thoại phóng to xem rõ từng pixel của từng Mode -->
+<div class="modal-backdrop" id="previewModal" onclick="closeModal()">
+  <div class="modal-card" id="modalCard" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong id="modalTitle" style="font-size:0.95rem">Xem trước giao diện</strong>
+      <button class="btn-soft btn-sm" onclick="closeModal()">✕ Đóng</button>
+    </div>
+    <img id="modalImg" src="" alt="E-Paper Mode Preview">
+    <p id="modalDesc" style="font-size:0.8rem;color:var(--muted);margin-bottom:10px"></p>
+    <button class="btn-red" style="width:100%" id="modalApplyBtn">Đồng bộ Giờ & Áp dụng Giao diện này</button>
+  </div>
+</div>
+
+<script>
+const MODE_PREVIEWS = {"1":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPoAAAB6CAIAAAAZPtmyAAAFbElEQVR42u2dy67bIBBAmygfEimL3v//mnRxpfxEpbvsggpZ5mEYBjyGc9RFmwQyHo7H4KTh9vPz9xfAGtxJAaA71PF8/iYJ9nmQgnKhP58/tU+V9CZofvXzPHq8vqvDZ8OMFeYQ3Y8HL59HmaxuzEr6t4/gVK89/10Tl7SWC2lc9/fz5f7y9fkOHwyfcs/6R6LNM49vmx++S1Vg26fCN82MXLnE25f5UelhyQQ1fpveXQYOs+Fe4Eu77PL4iLq+FXdrScqYrVWuyU7BzOMZX9/PVyqYVGC7Jv6p6PuKBzWaaD8MGRXCcyOUYL7yL05v97l7StPDYun/mTol8sX1sPTmAztsUlLa22t/6vFow/IHLz25V0xvOBuMzuPV5u6ZIqqFoM9C6XtE2zI/4WbOeO7tVjXOE1LNBd1Gm3x9vhXnM7r3edwfLCw5+d0LwvleVQIfVTLJJiqCE8mpWdWtoAmcdXMmfH10reJt3t6TaSkQj9C8/L2RAWzF9edYPrBokzHDLL7xPM1kRutAoudA/oyqVf8W/c5M+f2+sKaGc4bUXMIbXNK8PLDdGuPE8xascWv8ilhjKR1ZiQFufCMS1oGviMFCPHRXGwA2cYtaJjPAZAZg4skMGKdltqn7wa2dSKjuuK7f3GYk6I7rq3SC7ri+yiUC3XG9b4d2IkF3eQY7Jb3fV6baO5RlqUck6N5qWNVYCpqM71ZRC++6LEu6kTCZ0ammhWMpaHJWtypy7Oq6LEtakZyoyuU/VZX9VEaPYejU7WRZOpf7fK5fer4+d5bQHQDdAdAdAN0B0B0A3QHdAdAdAN0B0B0A3QFswH/NHkfq97jJDNUdAN0B0B0A3QHQHdAdYHq4ETkO7jlS3QHQHQDdAdAdAN0B0B3QHQDdASbi2h8zCX6wPNOkcZOtrr+rODi2flmiurcaX5vTaJP2vVwEkQxwXRxbpyyhu6bxhYbtmmhtsiWIZIwistg6ZQnddYyvMsw30d3OQBDJGDlksXXK0lmerL5JfI/UG3S9MTbLWVqxuouHxMh2X8Zjs5ylFXVv2QDs9O2+LhGb5SytpXv7BmAnbvd1odgsZ2mVubudHbMm24psykiW24ps+kjI0hJLVQB0B0B3QHcAdAdAdwB0B0B3AHQHGAi/ETkONquhugOgOwC6A6A7ALoDoDssCzcix8E9R6o7ALoDoDsAugOgOwC6A7oDoDsAugOgO4BpltuK7KKR2NkmzfKGbfNX934bgNmJxM42aZY3bFtlMtNjAzA7kdjZJs3yhm1rzd11NwCzE4mdbdIsb9hWzupbkVmGrcio7gvRYwOwq0eC7hg/ois7kaA7xq/VCXN3AKo7ALoDugNMzv/vzFjeFhRAa4ksXKq+ny9+NQWWmMw416O/Vg4wle6+rmO8BRiCvrpv5zCy+UzJCE02itvDUTy0wyklJ0N8qXrK3L2lEz+Qvofd0G573r5R2DD1oDiq7XuFV0LBW0QPrX0IUtGOPP/zw6c+WA+xpu3ZaXE9qtRhNfUD/H6+fMNob+oo5soFed1bBVXDt5szNw7WQ/18LS9m+aKb6eHwCr57QTgBky08Sg4qVQjy9UxW/qMJrKqFh9EWjkhVlqqGL+X6uOp+WIFqT8Hoa065yPYjejjlGUvZLHsLwVk05hqoe0lU0H03Hz1XxDCATG3I12PdQYoGpjuZ6RqtkeEzsVQ1st4vTE3Va/KHprXYmPvuh+AaMoy77HhOXyqJk+VsizqnOADX+lBifLSyVIfL1r7VPVwrqChSu1DbKZuaU4bp8PdkBCuwc30qmbt3jbbxXqpg+FRU2THzf+/giz3kcCHdof1iMlm9OFN3qi/FnuoO0It/457l60EEPgkAAAAASUVORK5CYII=","2":"data:image/png;base64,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","3":"data:image/png;base64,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","4":"data:image/png;base64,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","5":"data:image/png;base64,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","6":"data:image/png;base64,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","7":"data:image/png;base64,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","8":"data:image/png;base64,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","9":"data:image/png;base64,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","10":"data:image/png;base64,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","11":"data:image/png;base64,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"};
+
+const MODE_CATALOG = [
+  { mode: 1, tag:"M1", cat:"Đồng hồ ngang", portrait:false, name:"Đồng Hồ Số Cỡ Đại", desc:"Giờ số nét đặc + lịch Âm-Dương" },
+  { mode: 2, tag:"M2", cat:"Đồng hồ ngang", portrait:false, name:"Đồng Hồ 3D Đổ Bóng Nổi", desc:"Chữ số 3D + lịch Âm-Dương" },
+  { mode: 3, tag:"M3", cat:"Đồng hồ ngang", portrait:false, name:"Đồng Hồ Lật + Lịch Tháng", desc:"Flip clock cổ điển + lịch tháng" },
+  { mode: 4, tag:"M4", cat:"Đồng hồ ngang", portrait:false, name:"Đồng Hồ Nhắc Ngày Lễ VN", desc:"Tự đếm ngược tới lễ/Tết gần nhất" },
+  { mode: 5, tag:"M5", cat:"Lịch tháng", portrait:false, name:"Lịch Tháng Dương + Âm Lịch", desc:"Lưới lịch 7 cột + ngày Âm lịch" },
+  { mode: 6, tag:"M6", cat:"Sự kiện chung", portrait:false, name:"Lịch Bloc Việt Nam", desc:"Tờ lịch đỏ + đếm ngược sự kiện chung" },
+  { mode: 7, tag:"M7", cat:"Sự kiện chung", portrait:false, name:"Đếm Ngược Ngày Đỏ Cỡ Đại", desc:"Đếm ngược đỏ + lịch Âm/Tiết khí" },
+  { mode: 8, tag:"M8", cat:"Đồng hồ dọc", portrait:true, name:"Đồng Hồ + Lịch Bloc Dọc", desc:"Đồng hồ số + lịch xé bloc dọc 122×250" },
+  { mode: 9, tag:"M9", cat:"Đồng hồ & ảnh", portrait:false, name:"Đồng Hồ & Ảnh 3 Màu BWR", desc:"Ảnh 148×128 trái, đồng hồ sống bên phải" },
+  { mode:10, tag:"M10", cat:"Việc cần làm", portrait:false, name:"Việc Cần Làm + Đồng Hồ", desc:"Danh sách việc bên trái + đồng hồ sống bên phải" },
+  { mode:11, tag:"M11", cat:"Việc cần làm", portrait:false, name:"Việc Cần Làm Toàn Màn Hình", desc:"Tối đa 8 việc, màu đỏ ưu tiên, hẹn giờ tự hiện/ẩn" }
+];
+const MODE_NAMES = {
+  0:"M0 • Ảnh BWR tuỳ chỉnh", 1:"M1 • Đồng Hồ Cỡ Đại", 2:"M2 • Đồng Hồ 3D",
+  3:"M3 • Đồng Hồ Lật", 4:"M4 • ĐH Nhắc Lễ VN", 5:"M5 • Lịch Dương + Âm",
+  6:"M6 • Lịch Bloc VN", 7:"M7 • Đếm Ngược Đỏ", 8:"M8 • ĐH Lịch Bloc Dọc",
+  9:"M9 • Đồng Hồ & Ảnh", 10:"M10 • Việc + Đồng Hồ", 11:"M11 • Việc Toàn Màn Hình"
+};
+const MODE_MAX_ID = 11;
+let selectedPreviewMode = 7;
+let deviceCurrentMode = 7;
+let hasReadDeviceMode = false;
+
+function buildModePills() {
+  const bar = document.getElementById("modePillsBar");
+  let html = "";
+  for (let m = 1; m <= MODE_MAX_ID; m++) {
+    html += `<button type="button" class="mode-pill-btn" id="mpill-${m}" onclick="selectPreviewMode(${m})" title="${MODE_NAMES[m]}">M${m}</button>`;
+  }
+  bar.innerHTML = html;
+}
+buildModePills();
+
+function updateModeStatusUi() {
+  const banner = document.getElementById("modeStateBanner");
+  const txtEl  = document.getElementById("modeStateText");
+  const badge  = document.getElementById("modeMatchBadge");
+  const tagLbl = document.getElementById("singlePreviewTagLabel");
+
+  for (let m = 1; m <= MODE_MAX_ID; m++) {
+    const pill = document.getElementById("mpill-" + m);
+    if (!pill) continue;
+    pill.classList.toggle("selected", m === selectedPreviewMode);
+    pill.classList.toggle("on-device", hasReadDeviceMode && m === deviceCurrentMode);
+  }
+
+  if (!hasReadDeviceMode) {
+    banner.classList.remove("synced");
+    txtEl.textContent = "Mạch nRF52: Chưa đọc chế độ (hãy kết nối BLE)";
+    badge.textContent = `Xem trước M${selectedPreviewMode}`;
+    badge.className = "badge badge-muted";
+    tagLbl.textContent = `M${selectedPreviewMode} • XEM TRƯỚC`;
+    return;
+  }
+
+  banner.classList.add("synced");
+  txtEl.textContent = `Đang chạy: ${MODE_NAMES[deviceCurrentMode] || ("Mode " + deviceCurrentMode)}`;
+
+  if (selectedPreviewMode === deviceCurrentMode) {
+    badge.textContent = "✓ Đang dùng";
+    badge.className = "badge badge-green";
+    tagLbl.textContent = `M${selectedPreviewMode} • ĐANG CHẠY`;
+  } else {
+    badge.textContent = `Xem trước M${selectedPreviewMode}`;
+    badge.className = "badge";
+    tagLbl.textContent = `M${selectedPreviewMode} • XEM TRƯỚC`;
+  }
+}
+
+function selectPreviewMode(mode) {
+  const item = MODE_CATALOG.find(x => x.mode === mode) || MODE_CATALOG[0];
+  selectedPreviewMode = item.mode;
+
+  const sel = document.getElementById("modeSelect");
+  if (sel && Number(sel.value) !== item.mode) sel.value = String(item.mode);
+
+  const frameEl = document.getElementById("singlePreviewFrame");
+  const dimLbl  = document.getElementById("singlePreviewDimLabel");
+  if (frameEl) frameEl.classList.toggle("portrait", !!item.portrait);
+  if (dimLbl) dimLbl.textContent = item.portrait ? "122×250 • DỌC" : "ADOMINTAG • 250×122";
+
+  document.getElementById("singlePreviewImg").src = MODE_PREVIEWS[item.mode];
+  document.getElementById("singlePreviewTitle").textContent = `Mode ${item.mode} — ${item.name}`;
+  document.getElementById("singlePreviewDesc").textContent = item.desc;
+
+  const catEl = document.getElementById("singlePreviewCat");
+  catEl.textContent = item.cat;
+  catEl.className = (item.cat === "Sự kiện chung" || item.cat === "Đồng hồ mới" || item.cat === "Đồng hồ dọc")
+    ? "badge" : "badge badge-muted";
+
+  document.getElementById("btnApplyMode").textContent =
+    `Áp dụng Giao diện Mode ${item.mode} & Đồng bộ Giờ`;
+
+  updateModeStatusUi();
+}
+
+function openPreviewModal(ev, mode) {
+  if (ev) ev.stopPropagation();
+  const item = MODE_CATALOG.find(x => x.mode === mode);
+  if (!item) return;
+  const mCard = document.getElementById("modalCard");
+  if (mCard) mCard.classList.toggle("portrait", !!item.portrait);
+  document.getElementById("modalTitle").textContent = `${item.tag} — ${item.name}`;
+  document.getElementById("modalImg").src = MODE_PREVIEWS[mode];
+  document.getElementById("modalDesc").textContent = item.desc;
+  document.getElementById("modalApplyBtn").onclick = () => {
+    closeModal();
+    syncTimeWithMode(mode);
+  };
+  document.getElementById("previewModal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("previewModal").classList.remove("open");
+}
+
+const EPD_SVC_UUID  = "62750001-d828-918d-fb46-b6c11c675aec";
+const EPD_CHAR_UUID = "62750002-d828-918d-fb46-b6c11c675aec";
+const EPD_VER_UUID  = "62750003-d828-918d-fb46-b6c11c675aec";
+const DFU_SVC_UUID  = 0xFE59;
+const DFU_CTRL_UUID = "8ec90003-f315-4f60-9fb8-838830daea50";
+
+let bleDevice = null, bleServer = null, epdChar = null;
+let maxChunk = 18;
+let mtuWaitResolver = null;
+let deviceTimeSynced = false;
+let deviceRtcBaseTs = 0, deviceRtcFetchedAtMs = 0;
+
+selectPreviewMode(7);
+
+function log(msg) {
+  document.getElementById("lastStatusMsg").textContent = msg;
+  const box = document.getElementById("logBox");
+  const t = new Date().toLocaleTimeString("vi-VN");
+  box.textContent += `\n[${t}] ${msg}`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + tabId));
+  document.querySelectorAll(".tab-btn, .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function switchStudioSub(sub) {
+  document.getElementById("stab-color").classList.toggle("active", sub === "color");
+  document.getElementById("stab-draw").classList.toggle("active", sub === "draw");
+  document.getElementById("spane-color").style.display = sub === "color" ? "block" : "none";
+  document.getElementById("spane-draw").style.display  = sub === "draw"  ? "block" : "none";
+  if (sub === "color" && activeTool !== null) selectTool(null);
+}
+
+function toggleTheme() {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("epd_theme", next); } catch (_) {}
+}
+try {
+  if (localStorage.getItem("epd_theme") === "dark")
+    document.documentElement.setAttribute("data-theme", "dark");
+} catch (_) {}
+
+function encodeUtf8Max(str, maxBytes) {
+  const bytes = new TextEncoder().encode(str);
+  if (bytes.length <= maxBytes) return Array.from(bytes);
+  let n = maxBytes;
+  while (n > 0 && (bytes[n] & 0xC0) === 0x80) n--;
+  return Array.from(bytes.slice(0, n));
+}
+
+function updateCdByteCount() {
+  const val = document.getElementById("cdTitle").value;
+  const len = new TextEncoder().encode(val).length;
+  const el = document.getElementById("cdByteCount");
+  el.textContent = `${len}/39`;
+  el.style.color = len > 39 ? "#dc2626" : "";
+}
+updateCdByteCount();
+
+function uppercaseCdTitle() {
+  const inp = document.getElementById("cdTitle");
+  inp.value = inp.value.toLocaleUpperCase("vi-VN");
+  updateCdByteCount();
+}
+
+function highlightActiveMode(mode) {
+  deviceCurrentMode = mode;
+  hasReadDeviceMode = true;
+  document.getElementById("teleMode").textContent = MODE_NAMES[mode] || `Mode ${mode}`;
+  if (mode >= 1 && mode <= MODE_MAX_ID) {
+    selectPreviewMode(mode);
+  } else {
+    updateModeStatusUi();
+  }
+}
+
+function formatDeviceUnixTs(sec) {
+  if (!sec) return "—";
+  const d = new Date(sec * 1000);
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} ${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}`;
+}
+
+setInterval(() => {
+  if (deviceRtcBaseTs > 0 && bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+    const elapsed = Math.floor((Date.now() - deviceRtcFetchedAtMs) / 1000);
+    document.getElementById("teleRtc").textContent = formatDeviceUnixTs(deviceRtcBaseTs + elapsed);
+  }
+}, 1000);
+
+const delay = ms => new Promise(r => setTimeout(r, ms));
+
+function setConnectedUi(connected, name = "") {
+  document.getElementById("connDot").className = "dot" + (connected ? " on" : "");
+  document.getElementById("teleDevice").textContent = connected ? name : "Chưa kết nối BLE";
+  document.getElementById("btnConnectTxt").textContent = connected ? "Ngắt" : "Kết nối";
+  document.getElementById("btnRefreshAll").disabled = !connected;
+  if (!connected) {
+    deviceRtcBaseTs = 0;
+    deviceTimeSynced = false;
+    hasReadDeviceMode = false;
+    maxChunk = 18;
+    document.getElementById("teleMode").textContent = "—";
+    const syncEl = document.getElementById("rtcSyncBadge");
+    if (syncEl) { syncEl.textContent = "Chưa kết nối"; syncEl.className = "badge badge-muted"; }
+    updateModeStatusUi();
+  }
+}
+
+async function toggleConnect() {
+  if (bleDevice && bleDevice.gatt.connected) {
+    bleDevice.gatt.disconnect();
+    return;
+  }
+  if (!navigator.bluetooth) {
+    log("Trình duyệt chưa hỗ trợ Web Bluetooth! Hãy mở bằng Chrome/Edge hoặc ứng dụng Bluefy (iOS).");
+    return;
+  }
+  try {
+    const filterMode = document.getElementById("scanFilter").value;
+    const reqOpts = filterMode === "all"
+      ? { acceptAllDevices: true, optionalServices: [EPD_SVC_UUID, DFU_SVC_UUID] }
+      : { filters: [{ namePrefix: "AdominTag" }, { namePrefix: "NRF_EPD" }], optionalServices: [EPD_SVC_UUID, DFU_SVC_UUID] };
+
+    bleDevice = await navigator.bluetooth.requestDevice(reqOpts);
+    bleDevice.addEventListener("gattserverdisconnected", () => {
+      epdChar = null;
+      setConnectedUi(false);
+      log("Đã ngắt kết nối Bluetooth (đèn xanh trên mạch đã tắt).");
+    });
+
+    log(`Đang kết nối ${bleDevice.name || "AdominTag"}...`);
+    bleServer = await bleDevice.gatt.connect();
+    const svc = await bleServer.getPrimaryService(EPD_SVC_UUID);
+    epdChar = await svc.getCharacteristic(EPD_CHAR_UUID);
+    await epdChar.startNotifications();
+    epdChar.addEventListener("characteristicvaluechanged", onNotify);
+
+    try {
+      const verChar = await svc.getCharacteristic(EPD_VER_UUID);
+      const v = (await verChar.readValue()).getUint8(0);
+      document.getElementById("teleFw").textContent = `0x${v.toString(16).toUpperCase()} (v${v})`;
+    } catch (_) {}
+
+    setConnectedUi(true, bleDevice.name || "AdominTag");
+    log(`Đã kết nối ${bleDevice.name || "AdominTag"}! Đang đọc chế độ đang chạy từ mạch...`);
+    await delay(100);
+    await readAllDeviceStatus();
+  } catch (err) {
+    log("Kết nối huỷ hoặc lỗi: " + err.message);
+  }
+}
+
+async function writeCmd(bytes, withResponse = true) {
+  if (!epdChar) {
+    log("Chưa kết nối Bluetooth với mạch!");
+    return false;
+  }
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  try {
+    if (withResponse) {
+      if (epdChar.writeValueWithResponse) await epdChar.writeValueWithResponse(u8);
+      else await epdChar.writeValue(u8);
+    } else {
+      if (epdChar.writeValueWithoutResponse) await epdChar.writeValueWithoutResponse(u8);
+      else if (epdChar.writeValueWithResponse) await epdChar.writeValueWithResponse(u8);
+      else await epdChar.writeValue(u8);
+    }
+    return true;
+  } catch (err) {
+    if (!withResponse && epdChar.writeValueWithResponse) {
+      await epdChar.writeValueWithResponse(u8);
+      return true;
+    }
+    throw err;
+  }
+}
+
+function applyConfigBytesToUi(cfgBytes) {
+  if (cfgBytes.length < 13) return;
+  const [mosi, sclk, cs, dc, rst, busy, bs, model, wakeup, led, en, dispMode, weekStart] = cfgBytes;
+  document.getElementById("p_mosi").value  = mosi;
+  document.getElementById("p_sclk").value  = sclk;
+  document.getElementById("p_cs").value    = cs;
+  document.getElementById("p_dc").value    = dc;
+  document.getElementById("p_rst").value   = rst;
+  document.getElementById("p_busy").value  = busy;
+  document.getElementById("p_bs").value    = bs;
+  document.getElementById("p_model").value = model;
+  document.getElementById("p_led").value   = led;
+  document.getElementById("p_en").value    = en;
+
+  if (dispMode !== 0xFF) highlightActiveMode(dispMode);
+  if (weekStart <= 1) document.getElementById("weekStart").value = String(weekStart);
+  document.getElementById("gpioStateText").textContent =
+    `Model ${model} • SPI(${mosi},${sclk},${cs}) EN=${en} LED=${led === 255 ? "OFF" : led}`;
+}
+
+function onNotify(event) {
+  const u8 = new Uint8Array(event.target.value.buffer);
+  if (!u8.length) return;
+  if (handleV11Notify(u8)) return;
+
+  if (u8[0] === 0xD6 && u8.length >= 6) {
+    const enabled = u8[1] !== 0;
+    const yr = (u8[2] << 8) | u8[3];
+    const mo = String(u8[4]).padStart(2, "0");
+    const da = String(u8[5]).padStart(2, "0");
+    const title = new TextDecoder().decode(u8.slice(6)).replace(/\0+$/, "");
+
+    if (yr >= 2000 && yr <= 2105) document.getElementById("cdDate").value = `${yr}-${mo}-${da}`;
+    if (title) {
+      document.getElementById("cdTitle").value = title;
+      updateCdByteCount();
+    }
+
+    const now = new Date();
+    const diffDays = Math.round((Date.UTC(yr, u8[4] - 1, u8[5]) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    document.getElementById("cdStateBanner").classList.add("synced");
+    document.getElementById("cdStateText").textContent = `${enabled ? "Bật" : "Tắt"}: "${title || "—"}" (${da}/${mo})`;
+    const badge = document.getElementById("cdDaysBadge");
+    badge.textContent = diffDays > 0 ? `Còn ${diffDays}d` : (diffDays === 0 ? "Hôm nay!" : `+${-diffDays}d`);
+    badge.className = "badge" + (enabled ? "" : " badge-muted");
+    return;
+  }
+
+  if (u8[0] === 0xD8) {
+    const fwVer = u8[1];
+    const relNum = fwVer >= 0x44 ? (fwVer - 0x43) : fwVer;
+    document.getElementById("teleFw").textContent = `0x${fwVer.toString(16).toUpperCase()} (v${relNum})`;
+    if (u8.length >= 16) {
+      const mode = u8[3], ws = u8[4], synced = u8[5] === 1;
+      deviceTimeSynced = synced;
+      const ts = ((u8[6] << 24) >>> 0) + (u8[7] << 16) + (u8[8] << 8) + u8[9];
+      const mv = (u8[10] << 8) | u8[11];
+      const temp = (u8[12] & 0x80) ? (u8[12] - 256) : u8[12];
+
+      highlightActiveMode(mode);
+      if (ws <= 1) document.getElementById("weekStart").value = String(ws);
+
+      deviceRtcBaseTs = ts;
+      deviceRtcFetchedAtMs = Date.now();
+      document.getElementById("teleRtc").textContent = formatDeviceUnixTs(ts);
+
+      /* Đường cong dung lượng thực tế pin cúc áo CR2450 trên màn E-Paper 3 màu BWR (3.00V=100%, 2.50V=0%) */
+      const pct = Math.max(0, Math.min(100, Math.round(((mv - 2500) * 100) / 500)));
+      const batEl = document.getElementById("teleBatTemp");
+      batEl.textContent = mv <= 2680
+        ? `${(mv / 1000).toFixed(2)}V•Eco ${temp}°`
+        : `${(mv / 1000).toFixed(2)}V • ${temp}°C`;
+      batEl.title = `${(mv / 1000).toFixed(2)}V (~${pct}% dung lượng E-Ink) • ${temp}°C${mv <= 2680 ? " • Đang bật bảo vệ Pin yếu Eco" : ""}`;
+      batEl.style.color = mv <= 2550 ? "var(--red)" : (mv <= 2680 ? "#d97706" : "");
+
+      const syncEl = document.getElementById("rtcSyncBadge");
+      syncEl.textContent = synced ? "Đã đồng bộ giờ" : "Chưa đồng bộ";
+      syncEl.className = "badge " + (synced ? "badge-green" : "badge-muted");
+    }
+    return;
+  }
+
+  if (u8[0] === 0xFB && u8.length >= 7) {
+    const en = u8[2] ? 1 : 0;
+    const sh = String(u8[3]).padStart(2, "0"), sm = String(u8[4]).padStart(2, "0");
+    const eh = String(u8[5]).padStart(2, "0"), em = String(u8[6]).padStart(2, "0");
+    document.getElementById("nightEnable").value = String(en);
+    document.getElementById("nightStart").value = `${sh}:${sm}`;
+    document.getElementById("nightEnd").value = `${eh}:${em}`;
+    document.getElementById("sleepStateText").textContent = en ? `BẬT (${sh}:${sm} → ${eh}:${em})` : `TẮT (${sh}:${sm} → ${eh}:${em})`;
+    document.getElementById("sysStateBanner").classList.add("synced");
+    return;
+  }
+
+  if (u8[0] === 0x90 && u8.length >= 14) {
+    applyConfigBytesToUi(u8.slice(1, 14));
+    return;
+  }
+  if (u8.length === 13 && u8[0] !== 0x74 && u8[0] !== 0x6D) {
+    applyConfigBytesToUi(u8);
+    return;
+  }
+
+  const txt = new TextDecoder().decode(u8);
+  if (txt.startsWith("mtu=")) {
+    const negotiated = parseInt(txt.slice(4), 10);
+    if (negotiated > 4) maxChunk = Math.max(18, Math.min(180, negotiated - 4));
+    if (mtuWaitResolver) { const r = mtuWaitResolver; mtuWaitResolver = null; r(); }
+  } else if (txt.startsWith("t=")) {
+    const ts = parseInt(txt.slice(2), 10);
+    if (ts > 0) { deviceRtcBaseTs = ts; deviceRtcFetchedAtMs = Date.now(); }
+  }
+}
+
+async function readModeStatus()     { if (await writeCmd([0xD8])) log("Đã đọc loại giao diện đang chạy từ mạch nRF52."); }
+async function readCountdown()      { await writeCmd([0xD6, 0xFF]); }
+async function readNightSleep()     { await writeCmd([0xFB, 0xFF]); }
+async function readSleepAndConfig() { await writeCmd([0xFB, 0xFF]); await delay(80); await writeCmd([0x90, 0xFF]); }
+async function readAllDeviceStatus() {
+  if (!epdChar) return;
+  await writeCmd([0xD8]); await delay(70);
+  await writeCmd([0xD6, 0xFF]); await delay(70);
+  await writeCmd([0xFB, 0xFF]); await delay(70);
+  await writeCmd([0x90, 0xFF]);
+  log("Đã đồng bộ chế độ đang chạy & toàn bộ cấu hình từ mạch nRF52.");
+}
+
+function setPreset(title, dateStr) {
+  document.getElementById("cdTitle").value = title;
+  document.getElementById("cdDate").value = dateStr;
+  updateCdByteCount();
+}
+
+async function applySelectedMode() {
+  await syncTimeWithMode(selectedPreviewMode);
+}
+
+async function syncTimeWithMode(mode) {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const tz = parseInt(document.getElementById("tzOffset").value, 10);
+  const pkt = [0x20, (nowSec>>>24)&0xFF, (nowSec>>>16)&0xFF, (nowSec>>>8)&0xFF, nowSec&0xFF, tz&0xFF, 0x80 | (mode & 0x7F)];
+  if (await writeCmd(pkt, true)) {
+    deviceTimeSynced = true;
+    highlightActiveMode(mode);
+    log(`Đã áp dụng ${MODE_NAMES[mode] || ("Mode " + mode)} & đồng bộ giờ thành công.`);
+  }
+}
+
+async function syncCurrentModeOnly() {
+  await syncTimeWithMode(deviceCurrentMode === 0 ? selectedPreviewMode : deviceCurrentMode);
+}
+
+async function sendSharedEventPacket(subCmd) {
+  const title = document.getElementById("cdTitle").value.trim() || "TẾT ĐINH MÙI";
+  const dateVal = document.getElementById("cdDate").value;
+  if (!dateVal) { log("Vui lòng chọn ngày mục tiêu!"); return false; }
+  const [yr, mo, da] = dateVal.split("-").map(Number);
+  const maxAllowed = Math.min(39, Math.max(14, (maxChunk > 18 ? maxChunk : 45) - 6));
+  const titleBytes = encodeUtf8Max(title, maxAllowed);
+
+  if (!deviceTimeSynced) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const tz = parseInt(document.getElementById("tzOffset").value, 10);
+    const safeMode = (deviceCurrentMode >= 1 && deviceCurrentMode <= MODE_MAX_ID) ? deviceCurrentMode : 7;
+    await writeCmd([0x20, (nowSec>>>24)&0xFF, (nowSec>>>16)&0xFF, (nowSec>>>8)&0xFF, nowSec&0xFF, tz&0xFF, 0x80 | safeMode], true);
+    deviceTimeSynced = true;
+    await delay(60);
+  }
+  return await writeCmd([0xD6, subCmd & 0xFF, (yr >> 8) & 0xFF, yr & 0xFF, mo & 0xFF, da & 0xFF, ...titleBytes], true);
+}
+
+async function saveSharedEventOnly() {
+  const title = document.getElementById("cdTitle").value.trim() || "TẾT ĐINH MÙI";
+  if (await sendSharedEventPacket(0x02)) {
+    log(`Đã lưu tiêu đề sự kiện chung "${title}" cho Mode 6 & Mode 7!`);
+  }
+}
+
+async function applyCountdownToMode(targetMode) {
+  selectPreviewMode(targetMode);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const tz = parseInt(document.getElementById("tzOffset").value, 10);
+  await writeCmd([0x20, (nowSec>>>24)&0xFF, (nowSec>>>16)&0xFF, (nowSec>>>8)&0xFF, nowSec&0xFF, tz&0xFF, 0x80 | (targetMode & 0x7F)], true);
+  deviceTimeSynced = true;
+  await delay(50);
+  if (await sendSharedEventPacket(0x80 | (targetMode & 0x7F))) {
+    highlightActiveMode(targetMode);
+    log(`Đã lưu tiêu đề chung & chuyển sang ${MODE_NAMES[targetMode]}!`);
+  }
+}
+
+async function exitCountdown() {
+  if (await writeCmd([0xD7], true)) {
+    highlightActiveMode(1);
+    log("Đã thoát Đếm Ngược về Mode 1 (Đồng Hồ Số Cỡ Đại).");
+  }
+}
+
+async function sendWeekStart() {
+  const ws = parseInt(document.getElementById("weekStart").value, 10);
+  if (await writeCmd([0x21, ws], true)) log(`Đã đặt đầu tuần: ${ws === 1 ? "Thứ Hai" : "Chủ Nhật"}.`);
+}
+
+async function saveNightSleep() {
+  const en = parseInt(document.getElementById("nightEnable").value, 10);
+  const [sh, sm] = document.getElementById("nightStart").value.split(":").map(Number);
+  const [eh, em] = document.getElementById("nightEnd").value.split(":").map(Number);
+  if (await writeCmd([0xFB, en, sh || 0, sm || 0, eh || 0, em || 0], true))
+    log(`Đã lưu lịch ngủ đêm (${en ? "BẬT" : "TẮT"}).`);
+}
+
+function resetCe213Pins() {
+  const d = { mosi: 20, sclk: 19, cs: 6, dc: 5, rst: 4, busy: 3, bs: 2, en: 7, led: 18, model: 2 };
+  for (const [k, v] of Object.entries(d)) document.getElementById("p_" + k).value = v;
+  log("Đã điền chân chuẩn CE 213 (bấm 'Ghi Chân GPIO' để lưu).");
+}
+
+async function savePins() {
+  const g = id => Math.max(0, Math.min(255, parseInt(document.getElementById(id).value, 10) || 0));
+  const cfg = [0x90, g("p_mosi"), g("p_sclk"), g("p_cs"), g("p_dc"), g("p_rst"), g("p_busy"), g("p_bs"), g("p_model"), 0xFF, g("p_led"), g("p_en"), deviceCurrentMode & 0xFF, parseInt(document.getElementById("weekStart").value, 10) & 0xFF];
+  if (await writeCmd(cfg, true)) {
+    await delay(60);
+    await writeCmd([0x00, g("p_mosi"), g("p_sclk"), g("p_cs"), g("p_dc"), g("p_rst"), g("p_busy"), g("p_bs"), g("p_en")], true);
+    log("Đã lưu cấu hình chân GPIO vào Flash.");
+  }
+}
+
+async function sysReset() {
+  if (confirm("Khởi động lại mạch E-Paper ngay?")) await writeCmd([0x91], false);
+}
+async function eraseConfig() {
+  if (confirm("Khôi phục toàn bộ cài đặt gốc trong Flash?")) await writeCmd([0x99], false);
+}
+async function enterDfuMode() {
+  if (!bleServer) { log("Hãy kết nối BLE trước!"); return; }
+  try {
+    const dfuSvc = await bleServer.getPrimaryService(DFU_SVC_UUID);
+    const dfuChar = await dfuSvc.getCharacteristic(DFU_CTRL_UUID);
+    await dfuChar.startNotifications();
+    await dfuChar.writeValue(new Uint8Array([0x01]));
+    log("Mạch đã vào chế độ OTA DFU! Mở nRF Connect chọn AdominTag_ota_v14.zip.");
+  } catch (e) {
+    log("Lỗi gọi DFU: " + e.message);
+  }
+}
+
+/* STUDIO ẢNH 3 MÀU BWR */
+const mainCanvas = document.getElementById("epdCanvas");
+const mainCtx    = mainCanvas.getContext("2d", { willReadFrequently: true });
+const workCanvas = document.createElement("canvas");
+const workCtx    = workCanvas.getContext("2d", { willReadFrequently: true });
+const overlayCanvas = document.createElement("canvas");
+const overlayCtx    = overlayCanvas.getContext("2d", { willReadFrequently: true });
+workCanvas.width = overlayCanvas.width = 250;
+workCanvas.height = overlayCanvas.height = 122;
+
+let srcImage = null, fitMode = "fill", rotBaseDeg = 0, flipH = false, zoomFactor = 1.0, panX = 0, panY = 0;
+let activeTool = null, isPointerDown = false, dragLastPt = null;
+let undoStack = [], redoStack = [], renderRaf = 0;
+
+function drawStudioPlaceholder() {
+  workCtx.fillStyle = "#ffffff";
+  workCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+  workCtx.fillStyle = "#dc2626";
+  workCtx.fillRect(0, 0, mainCanvas.width, 23);
+  workCtx.fillStyle = "#ffffff";
+  workCtx.font = "bold 11px sans-serif";
+  workCtx.fillText("ADOMINTAG STUDIO ẢNH BWR (250×122)", 22, 15);
+  workCtx.fillStyle = "#000000";
+  workCtx.font = "bold 12px sans-serif";
+  workCtx.fillText("Bấm 'Chọn ảnh' hoặc mở thẻ Vẽ / Chữ", 14, 56);
+  workCtx.font = "11px sans-serif";
+  workCtx.fillText("• 12 chế độ phối hạt Đen / Trắng / Đỏ", 18, 78);
+  workCtx.fillStyle = "#dc2626";
+  workCtx.fillText("• Hỗ trợ cảm ứng kéo, cắt, xoay & vẽ nét", 18, 98);
+  mainCtx.drawImage(workCanvas, 0, 0);
+}
+drawStudioPlaceholder();
+
+function changeCanvasPreset() {
+  const [w, h] = document.getElementById("canvasPreset").value.split("x").map(Number);
+  mainCanvas.width = workCanvas.width = overlayCanvas.width = w;
+  mainCanvas.height = workCanvas.height = overlayCanvas.height = h;
+  mainCanvas.style.aspectRatio = `${w} / ${h}`;
+  undoStack = []; redoStack = []; updateHistoryBtns();
+  scheduleRender();
+}
+
+function handleImageFile(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    srcImage = img;
+    rotBaseDeg = 0; flipH = false; zoomFactor = 1.0; panX = 0; panY = 0; fitMode = "fill";
+    document.getElementById("zoomLabel").textContent = "100%";
+    scheduleRender();
+    log(`Đã mở ảnh "${file.name}" (${img.width}×${img.height}).`);
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+function fillWhiteCanvas() {
+  srcImage = null; clearOverlay(true);
+  workCtx.fillStyle = "#ffffff"; workCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+  mainCtx.drawImage(workCanvas, 0, 0);
+}
+
+function setFitMode(m) { fitMode = m; zoomFactor = 1.0; panX = 0; panY = 0; document.getElementById("zoomLabel").textContent = "100%"; scheduleRender(); }
+function rotateStep(d) { rotBaseDeg = (rotBaseDeg + d + 360) % 360; scheduleRender(); }
+function toggleFlipH() { flipH = !flipH; scheduleRender(); }
+function zoomBy(f) { zoomFactor = Math.max(0.15, Math.min(8.0, zoomFactor * f)); document.getElementById("zoomLabel").textContent = `${Math.round(zoomFactor * 100)}%`; scheduleRender(); }
+function resetTransform() { rotBaseDeg = 0; flipH = false; zoomFactor = 1.0; panX = 0; panY = 0; document.getElementById("slFineRot").value = 0; document.getElementById("zoomLabel").textContent = "100%"; scheduleRender(); }
+function resetSliders() {
+  document.getElementById("slBright").value = 0;
+  document.getElementById("slContrast").value = 0;
+  document.getElementById("slRedThr").value = 120;
+  document.getElementById("slBwThr").value = 128;
+  document.getElementById("slDiff").value = 100;
+  document.getElementById("slFineRot").value = 0;
+  document.getElementById("chkInvert").checked = false;
+  scheduleRender();
+}
+
+const clampByte = v => v < 0 ? 0 : (v > 255 ? 255 : v);
+const BAYER_4X4 = [[15,135,45,165],[195,75,225,105],[60,180,30,150],[240,120,210,90]];
+const KERNELS = {
+  floyd:    [[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]],
+  atkinson: [[1,0,1/8],[2,0,1/8],[-1,1,1/8],[0,1,1/8],[1,1,1/8],[0,2,1/8]],
+  stucki:   [[1,0,8/42],[2,0,4/42],[-2,1,2/42],[-1,1,4/42],[0,1,8/42],[1,1,4/42],[2,1,2/42],[-2,2,1/42],[-1,2,2/42],[0,2,4/42],[1,2,2/42],[2,2,1/42]],
+  jarvis:   [[1,0,7/48],[2,0,5/48],[-2,1,3/48],[-1,1,5/48],[0,1,7/48],[1,1,5/48],[2,1,3/48],[-2,2,1/48],[-1,2,3/48],[0,2,5/48],[1,2,3/48],[2,2,1/48]]
+};
+
+function scheduleRender() {
+  document.getElementById("valBright").textContent   = document.getElementById("slBright").value;
+  document.getElementById("valContrast").textContent = document.getElementById("slContrast").value;
+  document.getElementById("valRedThr").textContent   = document.getElementById("slRedThr").value;
+  document.getElementById("valBwThr").textContent    = document.getElementById("slBwThr").value;
+  document.getElementById("valDiff").textContent     = document.getElementById("slDiff").value + "%";
+  document.getElementById("valFineRot").textContent  = document.getElementById("slFineRot").value + "°";
+  if (renderRaf) cancelAnimationFrame(renderRaf);
+  renderRaf = requestAnimationFrame(() => { renderRaf = 0; renderStudioCanvas(); });
+}
+
+function renderStudioCanvas() {
+  const W = mainCanvas.width, H = mainCanvas.height;
+  workCtx.fillStyle = "#ffffff"; workCtx.fillRect(0, 0, W, H);
+
+  if (srcImage) {
+    const swapped = (rotBaseDeg % 180) !== 0;
+    const iw = swapped ? srcImage.height : srcImage.width;
+    const ih = swapped ? srcImage.width  : srcImage.height;
+    let sx = 1, sy = 1;
+    if (fitMode === "stretch") { sx = W / iw; sy = H / ih; }
+    else if (fitMode === "contain") { sx = sy = Math.min(W / iw, H / ih); }
+    else if (fitMode === "fill") { sx = sy = Math.max(W / iw, H / ih); }
+
+    const rad = ((rotBaseDeg + Number(document.getElementById("slFineRot").value)) * Math.PI) / 180;
+    workCtx.save();
+    workCtx.translate(W / 2 + panX, H / 2 + panY);
+    if (flipH) workCtx.scale(-1, 1);
+    workCtx.rotate(rad);
+    workCtx.scale(sx * zoomFactor, sy * zoomFactor);
+    workCtx.drawImage(srcImage, -srcImage.width / 2, -srcImage.height / 2);
+    workCtx.restore();
+
+    const bright = Number(document.getElementById("slBright").value) * 2.55;
+    const contrast = Number(document.getElementById("slContrast").value);
+    const cFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+    const redThr = Number(document.getElementById("slRedThr").value);
+    const bwThr  = Number(document.getElementById("slBwThr").value);
+    const diff   = Number(document.getElementById("slDiff").value) / 100;
+    const invert = document.getElementById("chkInvert").checked;
+    const mode   = document.getElementById("ditherMode").value;
+    const isBwr  = mode.startsWith("bwr_"), algo = mode.split("_")[1];
+
+    const imgData = workCtx.getImageData(0, 0, W, H);
+    const d = imgData.data;
+    const buf = new Float32Array(W * H * 3);
+    for (let i = 0, j = 0; i < d.length; i += 4, j += 3) {
+      const a = d[i + 3] / 255;
+      for (let c = 0; c < 3; c++) buf[j + c] = clampByte(cFactor * ((d[i + c] * a + 255 * (1 - a)) - 128) + 128 + bright);
+    }
+
+    const kernel = KERNELS[algo] || null;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const bi = (y * W + x) * 3, di = (y * W + x) * 4;
+        const r = clampByte(buf[bi]), g = clampByte(buf[bi + 1]), b = clampByte(buf[bi + 2]);
+        let outR = 255, outG = 255, outB = 255, isRedPx = false;
+
+        if (isBwr) {
+          let rAdj = redThr;
+          if (algo === "bayer") rAdj = clampByte(redThr * (1 + ((BAYER_4X4[y & 3][x & 3] - 128) / 128) * diff * 0.5));
+          if (r > rAdj && r > g * 1.45 && r > b * 1.45) { isRedPx = true; outR = 220; outG = 24; outB = 24; }
+        }
+        if (!isRedPx) {
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          let thr = algo === "bayer" ? clampByte(bwThr * (1 + ((BAYER_4X4[y & 3][x & 3] - 128) / 128) * diff)) : bwThr;
+          let bwVal = gray < thr ? 0 : 255;
+          if (invert) bwVal = 255 - bwVal;
+          outR = outG = outB = bwVal;
+          if (kernel) {
+            const tv = invert ? (255 - bwVal) : bwVal;
+            const er = (r - tv) * diff, eg = (g - tv) * diff, eb = (b - tv) * diff;
+            for (let k = 0; k < kernel.length; k++) {
+              const nx = x + kernel[k][0], ny = y + kernel[k][1], w = kernel[k][2];
+              if (nx >= 0 && nx < W && ny < H) { const n = (ny * W + nx) * 3; buf[n] += er * w; buf[n+1] += eg * w; buf[n+2] += eb * w; }
+            }
+          }
+        } else if (kernel) {
+          const er = (r - 220) * diff * 0.5, eg = g * diff * 0.5, eb = b * diff * 0.5;
+          for (let k = 0; k < kernel.length; k++) {
+            const nx = x + kernel[k][0], ny = y + kernel[k][1], w = kernel[k][2];
+            if (nx >= 0 && nx < W && ny < H) { const n = (ny * W + nx) * 3; buf[n] += er * w; buf[n+1] += eg * w; buf[n+2] += eb * w; }
+          }
+        }
+        d[di] = outR; d[di + 1] = outG; d[di + 2] = outB; d[di + 3] = 255;
+      }
+    }
+    workCtx.putImageData(imgData, 0, 0);
+  }
+  mainCtx.clearRect(0, 0, W, H);
+  mainCtx.drawImage(workCanvas, 0, 0);
+  mainCtx.drawImage(overlayCanvas, 0, 0);
+}
+
+function saveOverlayHistory() {
+  undoStack.push(overlayCtx.getImageData(0, 0, overlayCanvas.width, overlayCanvas.height));
+  if (undoStack.length > 15) undoStack.shift();
+  redoStack = []; updateHistoryBtns();
+}
+function updateHistoryBtns() {
+  document.getElementById("btnUndo").disabled = !undoStack.length;
+  document.getElementById("btnRedo").disabled = !redoStack.length;
+}
+function overlayUndo() { if (!undoStack.length) return; redoStack.push(overlayCtx.getImageData(0,0,overlayCanvas.width,overlayCanvas.height)); overlayCtx.putImageData(undoStack.pop(),0,0); updateHistoryBtns(); renderStudioCanvas(); }
+function overlayRedo() { if (!redoStack.length) return; undoStack.push(overlayCtx.getImageData(0,0,overlayCanvas.width,overlayCanvas.height)); overlayCtx.putImageData(redoStack.pop(),0,0); updateHistoryBtns(); renderStudioCanvas(); }
+function clearOverlay(rec = true) { if (rec) saveOverlayHistory(); overlayCtx.clearRect(0,0,overlayCanvas.width,overlayCanvas.height); renderStudioCanvas(); }
+
+function quantizeTempLayerToOverlay(tmpCanvas, hexColor) {
+  const w = tmpCanvas.width, h = tmpCanvas.height;
+  const src = tmpCanvas.getContext("2d").getImageData(0, 0, w, h).data;
+  const dstImg = overlayCtx.getImageData(0, 0, w, h), dst = dstImg.data;
+  const isRed = hexColor.toLowerCase() === "#dc2626", isWhite = hexColor.toLowerCase() === "#ffffff";
+  const R = isWhite ? 255 : (isRed ? 220 : 0), G = isWhite ? 255 : (isRed ? 24 : 0), B = G;
+  for (let i = 0; i < src.length; i += 4) {
+    if (src[i + 3] >= 95) { dst[i] = R; dst[i+1] = G; dst[i+2] = B; dst[i+3] = 255; }
+  }
+  overlayCtx.putImageData(dstImg, 0, 0);
+}
+
+function selectTool(tool) {
+  activeTool = (activeTool === tool) ? null : tool;
+  ["pan", "brush", "eraser", "text", "todo", "table"].forEach(t => {
+    const el = document.getElementById("tool-" + t);
+    if (el) el.classList.toggle("active", (activeTool === null && t === "pan") || activeTool === t);
+  });
+  document.getElementById("opt-brush").style.display = (activeTool === "brush" || activeTool === "eraser") ? "block" : "none";
+  document.getElementById("opt-text").style.display  = activeTool === "text"  ? "block" : "none";
+  document.getElementById("opt-todo").style.display  = activeTool === "todo"  ? "block" : "none";
+  document.getElementById("opt-table").style.display = activeTool === "table" ? "block" : "none";
+  mainCanvas.classList.toggle("drawing-mode", activeTool !== null);
+}
+selectTool(null);
+
+function getCanvasCoords(e) {
+  const rect = mainCanvas.getBoundingClientRect();
+  return { x: (e.clientX - rect.left) * (mainCanvas.width / rect.width), y: (e.clientY - rect.top) * (mainCanvas.height / rect.height) };
+}
+
+function stampBrushSegment(p0, p1) {
+  const sz = Number(document.getElementById("brushSize").value);
+  if (activeTool === "eraser") {
+    overlayCtx.save(); overlayCtx.globalCompositeOperation = "destination-out";
+    overlayCtx.lineWidth = sz * 1.5; overlayCtx.lineCap = "round";
+    overlayCtx.beginPath(); overlayCtx.moveTo(p0.x, p0.y); overlayCtx.lineTo(p1.x, p1.y); overlayCtx.stroke();
+    overlayCtx.restore(); return;
+  }
+  const tmp = document.createElement("canvas"); tmp.width = overlayCanvas.width; tmp.height = overlayCanvas.height;
+  const tctx = tmp.getContext("2d");
+  tctx.strokeStyle = "#000"; tctx.fillStyle = "#000"; tctx.lineWidth = sz; tctx.lineCap = "round";
+  tctx.beginPath(); tctx.moveTo(p0.x, p0.y); tctx.lineTo(p1.x, p1.y); tctx.stroke();
+  if (p0.x === p1.x && p0.y === p1.y) { tctx.beginPath(); tctx.arc(p0.x, p0.y, Math.max(0.6, sz/2), 0, Math.PI*2); tctx.fill(); }
+  quantizeTempLayerToOverlay(tmp, document.getElementById("brushColor").value);
+}
+
+mainCanvas.addEventListener("pointerdown", e => {
+  const pt = getCanvasCoords(e);
+  if (activeTool === "text") {
+    const txt = document.getElementById("ovText").value; if (!txt) return;
+    saveOverlayHistory();
+    const tmp = document.createElement("canvas"); tmp.width = overlayCanvas.width; tmp.height = overlayCanvas.height;
+    const tctx = tmp.getContext("2d");
+    tctx.textBaseline = "top";
+    tctx.font = `${document.getElementById("ovTextStyle").value} ${Number(document.getElementById("ovTextSize").value)||16}px ${document.getElementById("ovTextFont").value}`;
+    tctx.fillText(txt, Math.round(pt.x), Math.round(pt.y));
+    quantizeTempLayerToOverlay(tmp, document.getElementById("ovTextColor").value);
+    renderStudioCanvas(); return;
+  }
+  if (activeTool === "todo") {
+    const txt = document.getElementById("ovTodoText").value;
+    const checked = document.getElementById("ovTodoChecked").value === "1";
+    saveOverlayHistory();
+    const tmp = document.createElement("canvas"); tmp.width = overlayCanvas.width; tmp.height = overlayCanvas.height;
+    const tctx = tmp.getContext("2d"), x = Math.round(pt.x), y = Math.round(pt.y);
+    tctx.lineWidth = 1.4; tctx.strokeRect(x + 0.5, y + 1.5, 10, 10);
+    if (checked) { tctx.beginPath(); tctx.moveTo(x+2,y+6.5); tctx.lineTo(x+4.5,y+9.5); tctx.lineTo(x+9,y+3); tctx.stroke(); }
+    tctx.font = "bold 12px sans-serif"; tctx.textBaseline = "top"; tctx.fillText(txt, x + 14, y);
+    quantizeTempLayerToOverlay(tmp, document.getElementById("ovTodoColor").value);
+    renderStudioCanvas(); return;
+  }
+  mainCanvas.setPointerCapture(e.pointerId);
+  isPointerDown = true; dragLastPt = pt;
+  if (activeTool === "brush" || activeTool === "eraser") { saveOverlayHistory(); stampBrushSegment(pt, pt); renderStudioCanvas(); }
+});
+
+mainCanvas.addEventListener("pointermove", e => {
+  if (!isPointerDown || !dragLastPt) return;
+  const pt = getCanvasCoords(e);
+  if (activeTool === "brush" || activeTool === "eraser") { stampBrushSegment(dragLastPt, pt); dragLastPt = pt; renderStudioCanvas(); }
+  else if (activeTool === null && srcImage) { panX += (pt.x - dragLastPt.x); panY += (pt.y - dragLastPt.y); dragLastPt = pt; scheduleRender(); }
+});
+window.addEventListener("pointerup", () => { isPointerDown = false; dragLastPt = null; });
+mainCanvas.addEventListener("wheel", e => {
+  if (activeTool !== null || !srcImage) return;
+  e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.08 : (1 / 1.08));
+}, { passive: false });
+
+function stampScheduleTable() {
+  saveOverlayHistory();
+  const W = overlayCanvas.width, H = overlayCanvas.height;
+  const [rows, cols] = document.getElementById("tblDim").value.split("x").map(Number);
+  const title = document.getElementById("tblTitle").value.trim();
+  const hdrCol = document.getElementById("tblColor").value;
+  const items = document.getElementById("tblCells").value.split(",").map(s => s.trim());
+
+  overlayCtx.fillStyle = "#ffffff"; overlayCtx.fillRect(0, 0, W, H);
+  const hdrH = title ? 18 : 0;
+  if (title) {
+    overlayCtx.fillStyle = hdrCol === "#dc2626" ? "#dc1818" : "#000000";
+    overlayCtx.fillRect(0, 0, W, hdrH);
+    const tmpT = document.createElement("canvas"); tmpT.width = W; tmpT.height = hdrH;
+    const tctx = tmpT.getContext("2d");
+    tctx.font = "bold 11px sans-serif"; tctx.textAlign = "center"; tctx.textBaseline = "middle";
+    tctx.fillText(title, W / 2, hdrH / 2 + 0.5);
+    quantizeTempLayerToOverlay(tmpT, "#ffffff");
+  }
+  const tmpG = document.createElement("canvas"); tmpG.width = W; tmpG.height = H;
+  const gctx = tmpG.getContext("2d");
+  gctx.textAlign = "center"; gctx.textBaseline = "middle";
+  const cw = W / cols, rh = (H - hdrH - 1) / rows;
+  for (let r = 0; r <= rows; r++) gctx.fillRect(0, Math.min(H - 1, Math.round(hdrH + r * rh)), W, 1);
+  for (let c = 0; c <= cols; c++) gctx.fillRect(Math.min(W - 1, Math.round(c * cw)), hdrH, 1, H - hdrH);
+  let idx = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const txt = items[idx++] || ""; if (!txt) continue;
+      let fsz = r === 0 ? 11 : 10;
+      gctx.font = `${r === 0 ? "bold" : "600"} ${fsz}px sans-serif`;
+      while (fsz > 7 && gctx.measureText(txt).width > cw - 4) { fsz--; gctx.font = `${r === 0 ? "bold" : "600"} ${fsz}px sans-serif`; }
+      gctx.fillText(txt, Math.round(c * cw + cw / 2), Math.round(hdrH + r * rh + rh / 2 + 0.5));
+    }
+  }
+  quantizeTempLayerToOverlay(tmpG, "#000000");
+  renderStudioCanvas();
+}
+
+function downloadPreviewPng() {
+  const a = document.createElement("a");
+  a.download = `adomintag_213_${Date.now()}.png`;
+  a.href = mainCanvas.toDataURL("image/png");
+  a.click();
+}
+
+async function clearScreen() {
+  if (!(await writeCmd([0x01], true))) return;
+  await delay(60);
+  await writeCmd([0x02, 0x01], true);
+  highlightActiveMode(0);
+  log("Đã gửi lệnh xoá trắng màn hình E-Paper.");
+}
+
+function setImgProgress(pct, label) {
+  document.getElementById("imgProgressWrap").classList.add("show");
+  document.getElementById("imgProgressFill").style.width = `${Math.round(pct)}%`;
+  document.getElementById("imgProgressText").textContent = label;
+}
+
+function waitForMtuNotify(timeoutMs = 500) {
+  return new Promise(resolve => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; mtuWaitResolver = null; resolve(); } }, timeoutMs);
+    mtuWaitResolver = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
+  });
+}
+
+async function uploadImageBWR() {
+  if (!epdChar) { log("Hãy kết nối BLE trước khi truyền ảnh!"); return; }
+  const btn = document.getElementById("btnUploadImg");
+  btn.disabled = true;
+  try {
+    setImgProgress(3, "Đang khởi tạo màn hình (0x01)...");
+    const mtuP = waitForMtuNotify(600);
+    if (!(await writeCmd([0x01], true))) return;
+    await mtuP;
+    await delay(40);
+
+    const W = mainCanvas.width, H = mainCanvas.height;
+    const d = mainCtx.getImageData(0, 0, W, H).data;
+    const bwBuf  = new Uint8Array(16 * 250).fill(0xFF);
+    const redBuf = new Uint8Array(16 * 250).fill(0x00);
+
+    let cntB = 0, cntR = 0;
+    const maxH = Math.min(H, 128);
+    for (let gy = 0; gy < maxH; gy++) {
+      for (let gx = 0; gx < 250; gx++) {
+        const si = (gy * W + gx) * 4;
+        const r = d[si], g = d[si + 1], b = d[si + 2];
+        const rx = gy, ry = 249 - gx;
+        const idx = ry * 16 + (rx >> 3), mask = 0x80 >> (rx & 7);
+        if (r > 150 && r > g * 1.4 && r > b * 1.4) { redBuf[idx] |= mask; cntR++; }
+        else if ((0.299 * r + 0.587 * g + 0.114 * b) < 128) { bwBuf[idx] &= ~mask; cntB++; }
+      }
+    }
+
+    const isBwr = document.getElementById("ditherMode").value.startsWith("bwr_") || cntR > 0;
+    log(`Đang truyền ảnh (${cntB} Đen, ${cntR} Đỏ, gói ${maxChunk}B)...`);
+
+    await sendImagePlane(bwBuf, true, 6, isBwr ? 52 : 94);
+    await sendImagePlane(isBwr ? redBuf : new Uint8Array(16 * 250), false, isBwr ? 52 : 94, 96);
+
+    setImgProgress(98, "Đang quét mực E-Ink (~12 giây)...");
+    await writeCmd([0x05], true);
+    highlightActiveMode(0);
+    setImgProgress(100, "Hoàn tất! Màn hình đang cập nhật (~12 giây).");
+    log("Truyền ảnh thành công! Chờ ~12 giây để màn E-Paper lên đủ 3 màu.");
+  } catch (err) {
+    log("Lỗi truyền ảnh: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function sendImagePlane(buf, isBlack, pctStart, pctEnd) {
+  const step = Math.max(16, Math.min(maxChunk, 180));
+  const total = Math.ceil(buf.length / step);
+  let noResp = 0;
+  for (let off = 0, part = 0; off < buf.length; off += step, part++) {
+    const slice = buf.slice(off, off + step);
+    const pkt = new Uint8Array(2 + slice.length);
+    pkt[0] = 0x30;
+    pkt[1] = (off === 0 ? 0x00 : 0xF0) | (isBlack ? 0x0F : 0x00);
+    pkt.set(slice, 2);
+
+    const needAck = (part === 0) || (part === total - 1) || (noResp <= 0);
+    await writeCmd(pkt, needAck);
+    noResp = needAck ? 3 : (noResp - 1);
+
+    setImgProgress(pctStart + ((part + 1) / total) * (pctEnd - pctStart),
+      `Kênh ${isBlack ? "Đen/Trắng" : "Đỏ"}: ${part + 1}/${total}`);
+  }
+}
+
+
+/* ===== AdominTag v11: To-do scheduling, Clock + BWR photo, RGB LED pin editor ===== */
+const TODO_CMD = 0xD9, CLOCK_PIC_CMD = 0xDA, LED_CMD = 0xE8;
+let todoReadRows = [], todoRx = null, ledState = null, todoWaiter = null;
+const todoLabel = document.getElementById('todoStatus');
+const ledLabel = document.getElementById('ledStatus');
+function makeTodoRow(i, item={}) {
+  const row=document.createElement('div'); row.className='card'; row.style.cssText='padding:9px;margin:7px 0;border-radius:9px;box-shadow:none;background:var(--surface-2)';
+  const safe=(v)=>String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  row.innerHTML=`<div class="row" style="margin:0;align-items:center"><div style="flex:1 1 180px"><label>Việc ${i+1}</label><input class="todo-text" maxlength="51" value="${safe(item.text)}" placeholder="Nhập nội dung việc"></div><label style="display:flex;align-items:center;gap:5px;color:var(--text);flex:0 0 auto"><input class="todo-red" type="checkbox" ${item.flags&2?'checked':''}> Quan trọng</label><label style="display:flex;align-items:center;gap:5px;color:var(--text);flex:0 0 auto"><input class="todo-done" type="checkbox" ${item.flags&1?'checked':''}> Đã xong</label></div><div class="row" style="margin-top:4px"><div><label>Bắt đầu</label><input class="todo-start" type="time" value="${item.start||''}"></div><div><label>Hạn chót</label><input class="todo-due" type="time" value="${item.due||''}"></div><label style="display:flex;align-items:center;gap:5px;color:var(--text);flex:0 0 auto"><input class="todo-always" type="checkbox" ${item.always?'checked':''}> Luôn hiện</label></div>`;
+  row.dataset.index=String(i); return row;
+}
+function initTodoUi(){const root=document.getElementById('todoRows'); if(!root||root.children.length)return;for(let i=0;i<4;i++)root.append(makeTodoRow(i));}
+function addTodoRow(){const root=document.getElementById('todoRows');if(root.children.length>=8){todoLabel.textContent='Đã đủ 8 việc.';return;}root.append(makeTodoRow(root.children.length));}
+function minOfTime(s){if(!s)return 0xffff;const [h,m]=s.split(':').map(Number);return h*60+m;}
+function u16bytes(v){return [(v>>8)&255,v&255];}
+async function todoSend(pkt){if(!await writeCmd(pkt,true))throw Error('Không gửi được lệnh việc cần làm.');}
+async function sendTodoText(index, flags, start, due, text){
+  const b=Array.from(new TextEncoder().encode(text));
+  const meta=[...u16bytes(start),...u16bytes(due)];
+  const first=b.splice(0,Math.max(0,maxChunk-8));
+  await todoSend([TODO_CMD,0x01,index,flags,...meta,...first]);
+  let off=first.length;
+  while(off<b.length){let n=Math.max(1,maxChunk-4);while(n>0&&off+n<b.length&&(b[off+n]&0xC0)===0x80)n--;if(!n)n=Math.min(maxChunk-4,b.length-off);const piece=b.slice(off,off+n);await todoSend([TODO_CMD,0x04,index,off,...piece]);off+=piece.length;await delay(8);}
+}
+async function saveTodos(apply){
+  if(!epdChar){todoLabel.textContent='Kết nối Bluetooth trước.';return;}
+  try{
+    const rows=[...document.querySelectorAll('#todoRows .card')];
+    const title=document.getElementById('todoTitle').value.trim()||'Việc làm';
+    const titleBytes=Array.from(new TextEncoder().encode(title));
+    if(titleBytes.length>Math.max(1,maxChunk-7))throw Error('Tiêu đề quá dài theo MTU đang đàm phán; hãy rút ngắn tiêu đề.');
+    const selected=rows.map((el,i)=>{const text=el.querySelector('.todo-text').value.trim();if(!text)return null;const tb=Array.from(new TextEncoder().encode(text));if(tb.length>51)throw Error(`Việc ${i+1} dài quá 51 byte UTF-8.`);const start=minOfTime(el.querySelector('.todo-start').value),due=minOfTime(el.querySelector('.todo-due').value);const always=el.querySelector('.todo-always').checked;let flags=(el.querySelector('.todo-done').checked?1:0)|(el.querySelector('.todo-red').checked?2:0);if(start!==0xffff||due!==0xffff){if(start===0xffff||due===0xffff||due<start)throw Error(`Việc ${i+1}: giờ bắt đầu và hạn chót phải hợp lệ.`);flags|=4;}if(always)flags|=8;return {i,text,flags,start,due};}).filter(Boolean).map((item,index)=>({...item,i:index}));
+    todoLabel.textContent='Đang lưu danh sách…';
+    await todoSend([TODO_CMD,0x00,selected.length,Number(document.getElementById('todoLayout').value),Number(document.getElementById('todoMax').value),Number(document.getElementById('todoLead').value),Number(document.getElementById('todoKeep').value),...titleBytes]);
+    for(const it of selected)await sendTodoText(it.i,it.flags,it.start,it.due,it.text);
+    await todoSend([TODO_CMD,0x02,apply?1:0]);
+    todoLabel.textContent=`Đã lưu ${selected.length} việc${apply?' và mở Mode '+(Number(document.getElementById('todoLayout').value)?11:10):''}.`;
+    if(apply){const m=Number(document.getElementById('todoLayout').value)?11:10;highlightActiveMode(m);}
+  }catch(e){todoLabel.textContent='Lỗi: '+e.message;}
+}
+function waitTodoReply(kind,idx=0,off=0,timeout=1500){return new Promise((resolve,reject)=>{const w={kind,idx,off,timer:null,resolve:null,reject:null};w.timer=setTimeout(()=>{if(todoWaiter===w)todoWaiter=null;reject(Error('Thiết bị chưa phản hồi đọc danh sách.'));},timeout);w.resolve=v=>{clearTimeout(w.timer);todoWaiter=null;resolve(v);};w.reject=e=>{clearTimeout(w.timer);todoWaiter=null;reject(e);};todoWaiter=w;});}
+async function requestTodo(kind,idx=0,off=0){const p=waitTodoReply(kind,idx,off);const pkt=kind==='header'?(off? [TODO_CMD,0x83,off]:[TODO_CMD,0xFF]):[TODO_CMD,0xFE,idx,off];await writeCmd(pkt,true);return await p;}
+async function readTodo(){
+ if(!epdChar){todoLabel.textContent='Kết nối Bluetooth trước.';return;}
+ try{
+  todoLabel.textContent='Đang đọc danh sách từ thẻ…';
+  const h=await requestTodo('header');
+  const titleBytes=Array.from(h.slice(7));const cfg={count:h[2],layout:h[3],max:h[4],lead:h[5],keep:h[6]};
+  let offset=titleBytes.length;
+  while(offset<31){const c=await requestTodo('header',0,offset);const chunk=Array.from(c.slice(3));titleBytes.push(...chunk);offset+=chunk.length;if(chunk.length<17)break;}
+  cfg.title=new TextDecoder().decode(new Uint8Array(titleBytes));
+  const items=[];
+  for(let i=0;i<Math.min(cfg.count,8);i++){
+   let first=await requestTodo('item',i,0),textBytes=Array.from(first.slice(9)),flags=first[3],start=(first[4]<<8)|first[5],due=(first[6]<<8)|first[7],off=textBytes.length;
+   while(off<51){const c=await requestTodo('item',i,off);const chunk=Array.from(c.slice(9));textBytes.push(...chunk);off+=chunk.length;if(chunk.length<11)break;}
+   items.push({text:new TextDecoder().decode(new Uint8Array(textBytes)),flags,start,due,always:!!(flags&8)});
+  }
+  document.getElementById('todoTitle').value=cfg.title;
+  document.getElementById('todoLayout').value=String(cfg.layout);
+  document.getElementById('todoMax').value=String(Math.max(1,Math.min(8,cfg.max)));
+  document.getElementById('todoLead').value=cfg.lead;document.getElementById('todoKeep').value=cfg.keep;
+  const root=document.getElementById('todoRows');root.innerHTML='';
+  for(let i=0;i<Math.max(4,items.length);i++){const it=items[i]||{};const start=it.start<1440?`${String(Math.floor(it.start/60)).padStart(2,'0')}:${String(it.start%60).padStart(2,'0')}`:'';const due=it.due<1440?`${String(Math.floor(it.due/60)).padStart(2,'0')}:${String(it.due%60).padStart(2,'0')}`:'';root.append(makeTodoRow(i,{...it,start,due}));}
+  todoLabel.textContent=`Đã đọc ${items.length} việc; có thể sửa rồi lưu.`;
+ }catch(e){todoLabel.textContent='Lỗi đọc việc: '+e.message;}
+}
+function initLedPinSelect(id,selected){const el=document.getElementById(id);if(!el||el.options.length)return;el.add(new Option('Không dùng (255)','255'));for(let i=0;i<32;i++)el.add(new Option(`P0.${String(i).padStart(2,'0')} (${i})`,String(i)));el.value=String(selected);}
+function initLedUi(){initTodoUi();initLedPinSelect('ledPinR',16);initLedPinSelect('ledPinG',17);initLedPinSelect('ledPinB',18);}
+async function readLedConfig(){if(!epdChar){ledLabel.textContent='Kết nối Bluetooth trước.';return;}await writeCmd([LED_CMD,0x4C,0xFF],true);ledLabel.textContent='Đang đọc cấu hình LED…';}
+function ledMask(){return Number(document.getElementById('ledStatusColor').value)&7;}
+async function saveLedConfig(){
+ if(!epdChar){ledLabel.textContent='Kết nối Bluetooth trước.';return;}
+ const r=Number(document.getElementById('ledPinR').value),g=Number(document.getElementById('ledPinG').value),b=Number(document.getElementById('ledPinB').value);
+ if((r!==255&&r===g)||(r!==255&&r===b)||(g!==255&&g===b)){ledLabel.textContent='Mỗi màu cần chân GPIO riêng, không được trùng nhau.';return;}
+ const flags=(document.getElementById('ledActiveHigh').checked?1:0)|(document.getElementById('ledBleHold').checked?2:0)|(document.getElementById('ledAutoAlert').checked?4:0);
+ const hour=(document.getElementById('ledHourEnable').checked?0x80:0)|Number(document.getElementById('ledHourColor').value);
+ await writeCmd([LED_CMD,0x4C,0x09,r,g,b,ledMask(),flags,hour],true);
+ ledLabel.textContent='Đã gửi ánh xạ R/G/B và cực tính; đang xác nhận…';await delay(80);await readLedConfig();
+}
+async function testLedMask(){if(!epdChar){ledLabel.textContent='Kết nối Bluetooth trước.';return;}await writeCmd([LED_CMD,0x4C,0x08,ledMask(),8],true);ledLabel.textContent='Đang thử màu LED trong khoảng 0,8 giây.';}
+function handleV11Notify(u8){
+ if(u8[0]===LED_CMD&&u8[1]===0x4C&&u8.length>=5){
+   const tag=u8[2]; if(u8.length>=11){initLedUi();document.getElementById('ledPinR').value=u8[5];document.getElementById('ledPinG').value=u8[6];document.getElementById('ledPinB').value=u8[7];document.getElementById('ledStatusColor').value=String(u8[8]&7);document.getElementById('ledActiveHigh').checked=!!(u8[9]&1);document.getElementById('ledBleHold').checked=!!(u8[9]&2);document.getElementById('ledAutoAlert').checked=!!(u8[9]&4);document.getElementById('ledHourEnable').checked=!!(u8[10]&0x80);document.getElementById('ledHourColor').value=String((u8[10]&7)||4);ledLabel.textContent='Đã đọc cấu hình RGB lưu trong Flash.';}else ledLabel.textContent=`Phản hồi LED: ${u8[3]===1?'OK':'đã nhận lệnh'}.`;return true;
+ }
+ if(u8[0]===TODO_CMD){if(todoWaiter){const w=todoWaiter;if((w.kind==='header'&&(u8[1]===0x80||u8[1]===0x83))||(w.kind==='item'&&u8[1]===0x81&&u8[2]===w.idx)){w.resolve(u8);return true;}}return true;}
+ return false;
+}
+function renderTodoRead(u8){/* optional callback for response-driven readback */}
+let clockPicImg=null;
+function paintClockPicPlaceholder(){const c=document.getElementById('clockPicCanvas');if(!c)return;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,148,128);x.strokeStyle='#d1d5db';x.strokeRect(1,1,146,126);x.fillStyle='#64748b';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText('Ảnh 148 × 128',74,63);x.font='10px sans-serif';x.fillText('Đồng hồ sẽ hiện bên phải',74,81);}
+function loadClockPicFile(ev){const f=ev.target.files?.[0];if(!f)return;const im=new Image();im.onload=()=>{clockPicImg=im;const c=document.getElementById('clockPicCanvas'),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,148,128);const sc=Math.max(148/im.width,128/im.height),w=im.width*sc,h=im.height*sc;ctx.drawImage(im,(148-w)/2,(128-h)/2,w,h);document.getElementById('clockPicStatus').textContent=`Đã nạp ${f.name}; sẽ chuyển ảnh BWR và mở Mode 9.`;URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);}
+async function uploadClockPic(){
+ if(!epdChar){document.getElementById('clockPicStatus').textContent='Kết nối Bluetooth trước.';return;}
+ if(!clockPicImg){document.getElementById('clockPicStatus').textContent='Chọn ảnh trước khi tải.';return;}
+ const status=document.getElementById('clockPicStatus');
+ try{
+   status.textContent='Đang khởi tạo bộ nhớ E-Paper…';
+   const mtuP=waitForMtuNotify(600);if(!await writeCmd([0x01],true))return;await mtuP;await delay(40);
+   const full=document.createElement('canvas');full.width=250;full.height=128;const fc=full.getContext('2d',{willReadFrequently:true});fc.fillStyle='#fff';fc.fillRect(0,0,250,128);fc.drawImage(document.getElementById('clockPicCanvas'),0,0,148,128);
+   const d=fc.getImageData(0,0,250,128).data,bw=new Uint8Array(16*250).fill(0xff),red=new Uint8Array(16*250).fill(0);
+   for(let gy=0;gy<128;gy++)for(let gx=0;gx<250;gx++){const i=(gy*250+gx)*4,r=d[i],g=d[i+1],b=d[i+2],rx=gy,ry=249-gx,di=ry*16+(rx>>3),mask=0x80>>(rx&7);if(r>145&&r>g*1.4&&r>b*1.4)red[di]|=mask;else if(.299*r+.587*g+.114*b<128)bw[di]&=~mask;}
+   status.textContent='Đang gửi hai lớp mực BWR…';await sendImagePlane(bw,true,5,48);await sendImagePlane(red,false,48,92);
+   const now=Math.floor(Date.now()/1000),tz=parseInt(document.getElementById('tzOffset').value,10)||7;
+   status.textContent='Ảnh đã gửi; đang dựng đồng hồ sống Mode 9…';await writeCmd([0x20,(now>>>24)&255,(now>>>16)&255,(now>>>8)&255,now&255,tz&255,0x89],true);
+   highlightActiveMode(9);status.textContent='Hoàn tất: ảnh bên trái, đồng hồ bên phải. Ảnh giữ trong SRAM khi thẻ còn nguồn.';log('Đã tải ảnh BWR 148×128 và mở Mode 9.');
+ }catch(e){status('Lỗi tải ảnh: '+e.message);log('Clock+photo: '+e.message);}
+}
+async function clearClockPic(){if(!epdChar)return;await writeCmd([CLOCK_PIC_CMD,0x03],true);document.getElementById('clockPicStatus').textContent='Đã yêu cầu xoá ảnh SRAM.';}
+paintClockPicPlaceholder();
+initLedUi();
+
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
